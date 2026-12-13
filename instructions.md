@@ -47,7 +47,7 @@ Downtify on this server can search Soulseek and tell slskd to download. Sharing 
 
 1. Give both slskd and Downtify read/write access to the **Media** volume.
 2. Here, run **Connect Downtify**. It shows a URL, an API key, and a folder path. The key is created once and stays the same when slskd restarts. Run the action again any time you need to see it.
-3. In Downtify, open **Settings**, then **slskd**, and enter:
+3. In Downtify, open **Settings**, then **Audio sources**, turn on **Use slskd**, and enter:
    - **Server URL** — the URL from the action. It looks like `http://startos.internal:5030`. The port is the one StartOS assigned to slskd's web interface; copy the URL rather than guessing if 5030 was already taken.
    - **API key** — the key from the action.
    - **slskd download folder** — the path from the action. With the default folder, that is `/mnt/volumes/Media/Downloads/soulseek`.

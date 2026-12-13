@@ -117,7 +117,7 @@ const dict = {
   'A folder just for downloads, such as Downloads/soulseek. Do not use your music library folder. Created automatically.': 113,
   'Connect Downtify': 114,
   'Shows the address and read/write API key another app on this server uses to control slskd. Downtify is the usual one. The key is created once and kept across restarts.': 115,
-  'In Downtify, open Settings, then slskd. Enter this URL as the server URL and this key as the API key. Set the download folder to the path below. Run this action again to see them later.': 116,
+  'In Downtify, open Settings, then Audio sources, and turn on Use slskd. Enter this URL as the Server URL, this key as the API key, and the path below as the slskd download folder. Run this action again to see them later.': 116,
   'Download folder in Downtify': 117,
   'Completed downloads, as a path inside Downtify. Partials stay in a hidden folder beside this one.': 118,
   'Save Download Folder first. With the Media volume granted, the path is /mnt/volumes/Media/Downloads/soulseek.': 119,

@@ -53,7 +53,7 @@ export const connectDowntify = sdk.Action.withoutInput(
       version: '1' as const,
       title: i18n('Connect Downtify'),
       message: i18n(
-        'In Downtify, open Settings, then slskd. Enter this URL as the server URL and this key as the API key. Set the download folder to the path below. Run this action again to see them later.',
+        'In Downtify, open Settings, then Audio sources, and turn on Use slskd. Enter this URL as the Server URL, this key as the API key, and the path below as the slskd download folder. Run this action again to see them later.',
       ),
       result: {
         type: 'group' as const,
