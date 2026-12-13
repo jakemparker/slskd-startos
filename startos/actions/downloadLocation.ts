@@ -3,10 +3,13 @@ import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 import {
   cleanFolder,
+  conflicts,
+  defaultVolumeFolder,
   fileManagers,
   folderPattern,
-  overlaps,
+  mediaVolumeName,
   Place,
+  preferredGrantId,
   sharedVolumePath,
   sharePlace,
 } from '../utils'
@@ -35,9 +38,7 @@ const inputSpec = InputSpec.of({
               description: i18n(
                 'The shared volume to save downloads on. Only volumes slskd has read/write access to can be chosen. Give it access under Shared Volumes in StartOS.',
               ),
-              default:
-                (writable.find((v) => v.id === current) ?? writable[0])?.id ??
-                null,
+              default: preferredGrantId(writable, current),
               values: Object.fromEntries(
                 grants.map(({ id, name }) => [id, sharedVolumePath(name)]),
               ),
@@ -51,11 +52,11 @@ const inputSpec = InputSpec.of({
           folder: Value.text({
             name: i18n('Folder'),
             description: i18n(
-              'A folder just for downloads, such as slskd. Do not use your music library folder. Created automatically.',
+              'A folder just for downloads, such as Downloads/soulseek. Do not use your music library folder. Created automatically.',
             ),
-            default: 'slskd',
+            default: defaultVolumeFolder,
             required: true,
-            placeholder: 'slskd',
+            placeholder: defaultVolumeFolder,
             patterns: [folderPattern],
           }),
         }),
@@ -113,9 +114,12 @@ export const downloadLocation = sdk.Action.withInput(
   // The volume is left to its select's default, which knows what slskd has access to.
   async ({ effects }) => {
     const store = await storeJson.read().const(effects)
-    const selection = store?.downloadTarget ?? 'filebrowser'
+    const grants = await sdk.getSharedVolumes(effects).once()
+    const media = grants.some((v) => v.name === mediaVolumeName && !v.readonly)
+    const selection =
+      store?.downloadTarget ?? (media ? 'volume' : 'filebrowser')
     const { [selection]: value, ...other } = {
-      volume: { folder: store?.volumeFolder ?? 'slskd' },
+      volume: { folder: store?.volumeFolder ?? defaultVolumeFolder },
       filebrowser: {
         folder:
           store?.filebrowserFolder ?? fileManagers.filebrowser.defaultFolder,
@@ -149,7 +153,7 @@ export const downloadLocation = sdk.Action.withInput(
     }
 
     const share = await storeJson.read(sharePlace).once()
-    if (share && overlaps(place, share)) {
+    if (share && conflicts(place, share)) {
       throw new Error(
         i18n(
           'The download folder cannot be the shared folder, or inside it or around it.',

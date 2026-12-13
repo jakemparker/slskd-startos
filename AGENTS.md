@@ -13,8 +13,12 @@ bare clone with no workspace, the full guide is at <https://docs.start9.com/pack
   imports.
 - The `startos` and `soularr` API keys are limited to localhost. The package's JavaScript and
   the Soularr subcontainer reach slskd at `127.0.0.1:5030`, which works because they share one
-  network namespace with `slskd-sub`. Only the `lidarr` key, for Lidarr's plugin, accepts the
-  container bridge.
+  network namespace with `slskd-sub`. The `downtify` key (read/write, always written into
+  `slskd.yml`) and the `lidarr` key (administrator, only while the Lidarr plugin method is on)
+  accept the container bridge, which is where other packages on this server connect.
+- Incomplete downloads are a hidden sibling of the complete folder (`Downloads/.soulseek-incomplete`
+  next to `Downloads/soulseek`) on the same mount. slskd renames a finished file into the complete
+  folder, and that rename fails across mount points.
 - `main` returns `sdk.Daemons.dynamic`, which does not hash closures. A health check that reads
   a value slskd's configuration does not contain must read it from `live`, or it keeps the value
   from the build that started it.

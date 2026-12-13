@@ -3,10 +3,12 @@ import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 import {
   cleanFolder,
+  conflicts,
+  defaultShareFolder,
   downloadPlace,
   folderPattern,
-  overlaps,
   Place,
+  preferredGrantId,
   sharedVolumePath,
 } from '../utils'
 
@@ -32,8 +34,7 @@ const inputSpec = InputSpec.of({
               description: i18n(
                 'The shared volume that holds the folder to share. Read access is enough. Give slskd access under Shared Volumes in StartOS.',
               ),
-              default:
-                (grants.find((v) => v.id === current) ?? grants[0])?.id ?? null,
+              default: preferredGrantId(grants, current),
               values: Object.fromEntries(
                 grants.map(({ id, name }) => [id, sharedVolumePath(name)]),
               ),
@@ -49,9 +50,9 @@ const inputSpec = InputSpec.of({
             description: i18n(
               'An existing folder on the shared volume, such as Music. Leave empty to share the whole volume.',
             ),
-            default: null,
+            default: defaultShareFolder,
             required: false,
-            placeholder: 'Music',
+            placeholder: defaultShareFolder,
             patterns: [folderPattern],
           }),
         }),
@@ -152,7 +153,7 @@ export const sharing = sdk.Action.withInput(
     }
 
     const download = await storeJson.read(downloadPlace).once()
-    if (download && overlaps(place, download)) {
+    if (download && conflicts(download, place)) {
       throw new Error(
         i18n(
           'The shared folder cannot be the download folder, or inside it or around it.',

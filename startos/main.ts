@@ -10,6 +10,7 @@ import {
   adminUsername,
   appDir,
   bridgeOnly,
+  downloadLayout,
   downloadPlace,
   fileManagers,
   fileManagerTitles,
@@ -68,6 +69,45 @@ function locate(place: Place, grants: T.GrantedSharedVolume[]): Folder | null {
 
 const noMounts = () => sdk.Mounts.of()
 type Mounts = ReturnType<typeof noMounts>
+
+function storageRoot(folder: Folder): string {
+  if (folder.place.source !== 'volume') {
+    return fileManagers[folder.place.source].mountpoint
+  }
+  if (!folder.grant) throw new Error('Shared volume grant is missing')
+  return sharedVolumePath(folder.grant.name)
+}
+
+function mountDownload(
+  mounts: Mounts,
+  folder: Folder,
+  layout: ReturnType<typeof downloadLayout>,
+): Mounts {
+  return folder.place.source === 'volume'
+    ? mounts.mountSharedVolume({
+        id: folder.place.volumeId,
+        mountpoint: layout.mountpoint,
+        subpath: layout.subpath,
+        readonly: false,
+      })
+    : mounts.mountDependency({
+        dependencyId: folder.place.source,
+        volumeId: 'data',
+        subpath: layout.subpath,
+        mountpoint: layout.mountpoint,
+        readonly: false,
+      })
+}
+
+// A read-only share mounted over the download tree would make saves fail.
+function shareCovers(
+  layout: ReturnType<typeof downloadLayout>,
+  shared: Folder,
+): boolean {
+  return [layout.mountpoint, layout.downloadDir, layout.incompleteDir].some(
+    (path) => path === shared.dir || path.startsWith(`${shared.dir}/`),
+  )
+}
 
 function mountFolder(
   mounts: Mounts,
@@ -142,9 +182,11 @@ async function createVolumeFolder(
         readonly: false,
       })
       if (outcome.kind !== 'mounted') return 'offline' as const
-      await sub.execFail(['mkdir', '-p', '--', `${mountpoint}/${folder}`], {
-        user: 'root',
-      })
+      const layout = downloadLayout(mountpoint, folder)
+      await sub.execFail(
+        ['mkdir', '-p', '--', layout.downloadDir, layout.incompleteDir],
+        { user: 'root' },
+      )
       return 'ready' as const
     },
   ).catch((e) => {
@@ -255,6 +297,7 @@ async function build(root: T.Effects, effects: T.Effects) {
   const jwtKey = store?.jwtKey
   const startosApiKey = store?.startosApiKey
   const soularrApiKey = store?.soularrApiKey
+  const downtifyApiKey = store?.downtifyApiKey
   const soulseekUsername = store?.soulseekUsername
   const soulseekPassword = store?.soulseekPassword
   const target = store && downloadPlace(store)
@@ -264,6 +307,7 @@ async function build(root: T.Effects, effects: T.Effects) {
     !jwtKey ||
     !startosApiKey ||
     !soularrApiKey ||
+    !downtifyApiKey ||
     !soulseekUsername ||
     !soulseekPassword ||
     !target
@@ -305,7 +349,8 @@ async function build(root: T.Effects, effects: T.Effects) {
       ),
     )
   }
-  const downloadDir = download.dir
+  const layout = downloadLayout(storageRoot(download), target.folder)
+  const downloadDir = layout.downloadDir
 
   const share = shareTarget && locate(shareTarget, grants)
   const shareStatus =
@@ -340,6 +385,15 @@ async function build(root: T.Effects, effects: T.Effects) {
                 },
               ),
       }
+  const shareUsable = shared && !shareCovers(layout, shared) ? shared : null
+  if (shared && !shareUsable) {
+    live.sharing = {
+      result: 'failure',
+      message: i18n(
+        'The shared folder cannot be the download folder, or inside it or around it.',
+      ),
+    }
+  }
 
   live.assignedPeerPort = await sdk.host
     .getOwn(
@@ -355,8 +409,11 @@ async function build(root: T.Effects, effects: T.Effects) {
     remote_configuration: false,
     remote_file_management: false,
     flags: { no_version_check: true },
-    directories: { downloads: downloadDir, incomplete: `${appDir}/incomplete` },
-    shares: { directories: shared ? [shared.dir] : [] },
+    directories: {
+      downloads: downloadDir,
+      incomplete: layout.incompleteDir,
+    },
+    shares: { directories: shareUsable ? [shareUsable.dir] : [] },
     web: {
       port: uiPort,
       ip_address: '0.0.0.0',
@@ -381,6 +438,12 @@ async function build(root: T.Effects, effects: T.Effects) {
                 },
               }
             : {}),
+          // Other apps on this server, such as Downtify, arrive from the container bridge.
+          downtify: {
+            key: downtifyApiKey,
+            role: 'readwrite' as const,
+            cidr: bridgeOnly,
+          },
           // Tubifarry's connection test reads /api/v0/options, which slskd reserves for administrators.
           ...(pluginApiKey
             ? {
@@ -418,7 +481,7 @@ async function build(root: T.Effects, effects: T.Effects) {
   }
   await slskdYml.write(effects, yml)
 
-  let slskdMounts = mountFolder(
+  let slskdMounts = mountDownload(
     noMounts().mountVolume({
       volume: sdk.volumes.main,
       subpath: 'slskd',
@@ -426,9 +489,9 @@ async function build(root: T.Effects, effects: T.Effects) {
       readonly: false,
     }),
     download,
-    false,
+    layout,
   )
-  if (shared) slskdMounts = mountFolder(slskdMounts, shared, true)
+  if (shareUsable) slskdMounts = mountFolder(slskdMounts, shareUsable, true)
 
   const slskdSub = sdk.SubContainer.of(
     effects,
@@ -497,7 +560,7 @@ async function build(root: T.Effects, effects: T.Effects) {
       soularrSub = sdk.SubContainer.of(
         effects,
         { imageId: 'soularr' },
-        mountFolder(
+        mountDownload(
           noMounts().mountVolume({
             volume: sdk.volumes.main,
             subpath: 'soularr',
@@ -505,7 +568,7 @@ async function build(root: T.Effects, effects: T.Effects) {
             readonly: false,
           }),
           download,
-          false,
+          layout,
         ),
         'soularr-sub',
       )
@@ -516,11 +579,18 @@ async function build(root: T.Effects, effects: T.Effects) {
     .addOneshot('prepare-downloads', {
       subcontainer: slskdSub,
       exec: {
-        // A network share keeps its own ownership and lets every user write.
-        command:
-          download.grant?.kind === 'network'
-            ? ['true']
-            : ['chown', '1000:1000', downloadDir],
+        // Both directories are on the download mount. A network share keeps
+        // its own ownership; a local volume is given to uid 1000, which is
+        // the user slskd runs as (PUID) and the user Downtify's image defaults to.
+        command: [
+          'sh',
+          '-c',
+          'mkdir -p -- "$1" "$2"; if [ "$3" = network ]; then exit 0; fi; chown 1000:1000 -- "$1" "$2"',
+          'sh',
+          downloadDir,
+          layout.incompleteDir,
+          download.grant?.kind === 'network' ? 'network' : 'local',
+        ],
         user: 'root',
       },
       requires: [],

@@ -81,9 +81,9 @@ const dict = {
   'Albums per Check': 77,
   'How many wanted albums Soularr searches for in one pass. Each pass moves on to the next ones.': 78,
   'Upload Slots': 79,
-  'How many uploads to other users can run at once.': 80,
+  'How many uploads to other users can run at once. Defaults to 1.': 80,
   'Upload Speed Limit': 81,
-  'Total upload speed for all uploads. Empty means no limit.': 82,
+  'Total upload speed for all uploads. Defaults to 50 KiB/s. Empty means no limit.': 82,
   'Download Slots': 83,
   'How many downloads can run at once. Empty means no limit.': 84,
   'Download Speed Limit': 85,
@@ -114,6 +114,13 @@ const dict = {
   'slskd no longer has access to the shared volume that holds the shared folder, so nothing is shared. Give it access again in StartOS, or choose another location in Shared Folder.': 110,
   '${volume} is not available, so nothing is shared. Sharing resumes once the volume is available again.': 111,
   'Lidarr cannot see ${folder}, so it cannot import downloads. In StartOS, give Lidarr read/write access to the shared volume ${volume}.': 112,
+  'A folder just for downloads, such as Downloads/soulseek. Do not use your music library folder. Created automatically.': 113,
+  'Connect Downtify': 114,
+  'Shows the address and read/write API key another app on this server uses to control slskd. Downtify is the usual one. The key is created once and kept across restarts.': 115,
+  'In Downtify, open Settings, then slskd. Enter this URL as the server URL and this key as the API key. Set the download folder to the path below. Run this action again to see them later.': 116,
+  'Download folder in Downtify': 117,
+  'Completed downloads, as a path inside Downtify. Partials stay in a hidden folder beside this one.': 118,
+  'Save Download Folder first. With the Media volume granted, the path is /mnt/volumes/Media/Downloads/soulseek.': 119,
 } as const
 
 /**

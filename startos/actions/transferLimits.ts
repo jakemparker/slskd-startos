@@ -1,14 +1,17 @@
 import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
+import { defaultUploadSlots, defaultUploadSpeedKiB } from '../utils'
 
 const { InputSpec, Value } = sdk
 
 const inputSpec = InputSpec.of({
   uploadSlots: Value.number({
     name: i18n('Upload Slots'),
-    description: i18n('How many uploads to other users can run at once.'),
-    default: 10,
+    description: i18n(
+      'How many uploads to other users can run at once. Defaults to 1.',
+    ),
+    default: defaultUploadSlots,
     required: true,
     min: 1,
     max: 1000,
@@ -17,9 +20,9 @@ const inputSpec = InputSpec.of({
   uploadSpeedLimit: Value.number({
     name: i18n('Upload Speed Limit'),
     description: i18n(
-      'Total upload speed for all uploads. Empty means no limit.',
+      'Total upload speed for all uploads. Defaults to 50 KiB/s. Empty means no limit.',
     ),
-    default: null,
+    default: defaultUploadSpeedKiB,
     required: false,
     min: 1,
     integer: true,
@@ -67,8 +70,9 @@ export const transferLimits = sdk.Action.withInput(
   async ({ effects }) => {
     const store = await storeJson.read().const(effects)
     return {
-      uploadSlots: store?.uploadSlots ?? 10,
-      uploadSpeedLimit: store?.uploadSpeedLimit ?? null,
+      uploadSlots: store?.uploadSlots ?? defaultUploadSlots,
+      // Null is unlimited. The schema's catch supplies 50 when the value was never saved.
+      uploadSpeedLimit: store ? store.uploadSpeedLimit : defaultUploadSpeedKiB,
       downloadSlots: store?.downloadSlots ?? null,
       downloadSpeedLimit: store?.downloadSpeedLimit ?? null,
     }

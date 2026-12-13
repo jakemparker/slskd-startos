@@ -1,4 +1,5 @@
 import { sdk } from '../sdk'
+import { connectDowntify } from './connectDowntify'
 import { downloadLocation } from './downloadLocation'
 import { lidarrAutomation } from './lidarrAutomation'
 import { setAdminPassword } from './setAdminPassword'
@@ -12,4 +13,5 @@ export const actions = sdk.Actions.of()
   .addAction(downloadLocation)
   .addAction(sharing)
   .addAction(transferLimits)
+  .addAction(connectDowntify)
   .addAction(lidarrAutomation)

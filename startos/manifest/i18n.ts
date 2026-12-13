@@ -11,15 +11,15 @@ export const short = {
 
 export const long = {
   en_US:
-    'slskd connects your server to the Soulseek peer-to-peer network, so you can search for music, download it, and share your own library from a web interface. Optionally, Soularr reads the albums Lidarr is missing, downloads them through slskd, and hands them to Lidarr to rename and file.',
+    'slskd connects your server to the Soulseek peer-to-peer network, so you can search for music, download it, and share your own library from a web interface. Connect Downtify shows the address and API key another app on this server uses. Optionally, Soularr reads the albums Lidarr is missing, downloads them through slskd, and hands them to Lidarr to rename and file.',
   es_ES:
-    'slskd conecta tu servidor a la red entre pares Soulseek para que puedas buscar música, descargarla y compartir tu propia biblioteca desde una interfaz web. Opcionalmente, Soularr lee los álbumes que le faltan a Lidarr, los descarga con slskd y se los entrega a Lidarr para que los renombre y archive.',
+    'slskd conecta tu servidor a la red entre pares Soulseek para que puedas buscar música, descargarla y compartir tu propia biblioteca desde una interfaz web. Conectar Downtify muestra la dirección y la clave de API que usa otra aplicación de este servidor. Opcionalmente, Soularr lee los álbumes que le faltan a Lidarr, los descarga con slskd y se los entrega a Lidarr para que los renombre y archive.',
   de_DE:
-    'slskd verbindet deinen Server mit dem Peer-to-Peer-Netzwerk Soulseek, damit du über eine Weboberfläche Musik suchen, herunterladen und deine eigene Bibliothek teilen kannst. Optional liest Soularr die Alben, die Lidarr fehlen, lädt sie über slskd herunter und übergibt sie Lidarr zum Umbenennen und Einsortieren.',
+    'slskd verbindet deinen Server mit dem Peer-to-Peer-Netzwerk Soulseek, damit du über eine Weboberfläche Musik suchen, herunterladen und deine eigene Bibliothek teilen kannst. Downtify verbinden zeigt die Adresse und den API-Schlüssel, die eine andere App auf diesem Server nutzt. Optional liest Soularr die Alben, die Lidarr fehlen, lädt sie über slskd herunter und übergibt sie Lidarr zum Umbenennen und Einsortieren.',
   pl_PL:
-    'slskd łączy Twój serwer z siecią peer-to-peer Soulseek, dzięki czemu możesz wyszukiwać muzykę, pobierać ją i udostępniać własną bibliotekę z poziomu interfejsu webowego. Opcjonalnie Soularr odczytuje albumy, których brakuje w Lidarr, pobiera je przez slskd i przekazuje do Lidarr, który zmienia ich nazwy i je porządkuje.',
+    'slskd łączy Twój serwer z siecią peer-to-peer Soulseek, dzięki czemu możesz wyszukiwać muzykę, pobierać ją i udostępniać własną bibliotekę z poziomu interfejsu webowego. Połącz Downtify pokazuje adres i klucz API, których używa inna aplikacja na tym serwerze. Opcjonalnie Soularr odczytuje albumy, których brakuje w Lidarr, pobiera je przez slskd i przekazuje do Lidarr, który zmienia ich nazwy i je porządkuje.',
   fr_FR:
-    "slskd connecte votre serveur au réseau pair-à-pair Soulseek pour rechercher de la musique, la télécharger et partager votre propre bibliothèque depuis une interface web. En option, Soularr lit les albums qui manquent à Lidarr, les télécharge via slskd et les confie à Lidarr pour qu'il les renomme et les range.",
+    "slskd connecte votre serveur au réseau pair-à-pair Soulseek pour rechercher de la musique, la télécharger et partager votre propre bibliothèque depuis une interface web. Connecter Downtify affiche l'adresse et la clé API qu'utilise une autre application de ce serveur. En option, Soularr lit les albums qui manquent à Lidarr, les télécharge via slskd et les confie à Lidarr pour qu'il les renomme et les range.",
 }
 
 export const filebrowserDescription = {
