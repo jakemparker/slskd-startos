@@ -581,11 +581,13 @@ async function build(root: T.Effects, effects: T.Effects) {
       exec: {
         // Both directories are on the download mount. A network share keeps
         // its own ownership; a local volume is given to uid 1000, which is
-        // the user slskd runs as (PUID) and the user Downtify's image defaults to.
+        // the user slskd runs as (PUID). A drive whose filesystem has no
+        // owners (FAT, exFAT) refuses chown; slskd can still write there, so
+        // that is not a reason to keep it from starting.
         command: [
           'sh',
           '-c',
-          'mkdir -p -- "$1" "$2"; if [ "$3" = network ]; then exit 0; fi; chown 1000:1000 -- "$1" "$2"',
+          'mkdir -p -- "$1" "$2" || exit 1; if [ "$3" = network ]; then exit 0; fi; chown 1000:1000 -- "$1" "$2" || echo "Could not give uid 1000 ownership of the download folder; leaving it as it is." >&2',
           'sh',
           downloadDir,
           layout.incompleteDir,

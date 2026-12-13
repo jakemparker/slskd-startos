@@ -48,7 +48,7 @@ Two images: the upstream slskd image, run unmodified, and a Soularr image built 
 
 Two short-lived subcontainers may run while the package works out its configuration: `share-check`, when a shared folder is set, finds out whether that folder exists, and `download-folder`, when the download folder is on a shared volume, creates it if it is missing.
 
-Two oneshots run as root before the daemons: `prepare-downloads` gives uid 1000 ownership of the download folder itself (not its contents), except on a network share, whose files keep the share's own ownership, and `prepare-soularr` does the same for Soularr's data directory.
+Two oneshots run as root before the daemons: `prepare-downloads` gives uid 1000 ownership of the download folder itself (not its contents), except on a network share, whose files keep the share's own ownership (a drive whose filesystem refuses `chown` is logged and left as it is), and `prepare-soularr` does the same for Soularr's data directory.
 
 ## Volume and Data Layout
 
