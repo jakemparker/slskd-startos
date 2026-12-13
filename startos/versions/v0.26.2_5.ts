@@ -1,7 +1,7 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 import { storeJson } from '../fileModels/store.json'
 
-export const v0_26_2_5 = VersionInfo.of({
+export const v_0_26_2_5 = VersionInfo.of({
   version: '0.26.2:5',
   releaseNotes: {
     en_US:
