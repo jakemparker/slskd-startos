@@ -6,16 +6,18 @@ import {
   nextexplorerDescription,
 } from './manifest/i18n'
 import { sdk } from './sdk'
-import { FileManager } from './utils'
+import { FileManager, sharePlace } from './utils'
 
 type Enabled = (options: { effects: T.Effects }) => Promise<boolean>
 
-const target =
+const used =
   (id: FileManager): Enabled =>
   async ({ effects }) =>
-    (await storeJson.read((s) => s.downloadTarget).const(effects)) === id
+    (await storeJson
+      .read((s) => s.downloadTarget === id || sharePlace(s)?.source === id)
+      .const(effects)) ?? false
 
-// File managers are `exists`: slskd writes into their data volume whether or not they run.
+// File managers are `exists`: slskd uses their data volume whether or not they run.
 export const dependencies = sdk.Dependencies.of()
   .addDependency(
     sdk.Dependency.optional('filebrowser', {
@@ -26,7 +28,7 @@ export const dependencies = sdk.Dependencies.of()
       },
       versionRange: '>=2.63.18:3 || >=#quantum:1.5.2:0',
       kind: 'exists',
-      enabled: target('filebrowser'),
+      enabled: used('filebrowser'),
     }),
   )
   .addDependency(
@@ -38,7 +40,7 @@ export const dependencies = sdk.Dependencies.of()
       },
       versionRange: '>=2.2.7:0',
       kind: 'exists',
-      enabled: target('nextexplorer'),
+      enabled: used('nextexplorer'),
     }),
   )
   .addDependency(
@@ -46,9 +48,9 @@ export const dependencies = sdk.Dependencies.of()
       description: lidarrDescription,
       metadata: {
         title: 'Lidarr',
-        icon: 'https://raw.githubusercontent.com/sovsender/lidarr-startos/db8f422cc30ed963c58cb8a1130f5af78b0cdbd0/icon.png',
+        icon: 'https://raw.githubusercontent.com/Start9Labs/lidarr-startos/7ca0fc8cc31d327381c548995fb6cb0b19391e53/icon.png',
       },
-      versionRange: '>=3.1.6.5079:0',
+      versionRange: '>=3.1.6.5079:1',
       kind: 'running',
       healthChecks: ['primary'],
       enabled: async ({ effects }) =>

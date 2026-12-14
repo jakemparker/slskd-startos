@@ -5,12 +5,13 @@ export const manifest = setupManifest({
   id: 'slskd',
   title: 'slskd',
   license: 'AGPL-3.0',
-  packageRepo: 'https://github.com/sovsender/slskd-startos',
+  packageRepo: 'https://github.com/jakemparker/slskd-startos',
   upstreamRepo: 'https://github.com/slskd/slskd',
   marketingUrl: 'https://slskd.org',
   donationUrl: null,
   description: { short, long },
   volumes: ['startos', 'main'],
+  sharedVolumes: true,
   images: {
     slskd: {
       source: { dockerTag: 'slskd/slskd:0.26.2' },

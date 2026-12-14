@@ -9,7 +9,9 @@
 > documentation is accurate and fully applicable — see the Documentation section
 > of `instructions.md` for links.
 
-[slskd](https://github.com/slskd/slskd) is a Soulseek client with a web interface and an API. This package runs it with package-owned credentials, saves downloads into FileBrowser Quantum or NextExplorer, and connects to Lidarr in one of two ways: an API key for Lidarr's [Tubifarry](https://github.com/TypNull/Tubifarry) plugin, or [Soularr](https://github.com/mrusse/soularr) run beside slskd to fetch the albums Lidarr is missing and hand them to Lidarr for import.
+This is a fork of [sovsender/slskd-startos](https://github.com/sovsender/slskd-startos). It keeps that project's AGPL-3.0 license and its packaging of [slskd](https://github.com/slskd/slskd) and [Soularr](https://github.com/mrusse/soularr). The fork adds a default download folder on the shared volume Media, a persistent API key for other apps such as Downtify, and low upload limits while sharing stays off.
+
+[slskd](https://github.com/slskd/slskd) is a Soulseek client with a web interface and an API. This package runs it with package-owned credentials, saves downloads to a StartOS shared volume, FileBrowser Quantum, or NextExplorer, and connects to Lidarr in one of two ways: an API key for Lidarr's [Tubifarry](https://github.com/TypNull/Tubifarry) plugin, or [Soularr](https://github.com/mrusse/soularr) run beside slskd to fetch the albums Lidarr is missing and hand them to Lidarr for import.
 
 ---
 
@@ -44,24 +46,32 @@ Two images: the upstream slskd image, run unmodified, and a Soularr image built 
 | `slskd-sub`   | The `primary` daemon: the image's own entrypoint (`tini` → `entrypoint.sh` → `slskd`) as PID 1, with `PUID`/`PGID` 1000, so slskd runs as uid 1000                          |
 | `soularr-sub` | The `soularr` daemon, only while the Lidarr method is Soularr: a shell loop that runs one Soularr pass, waits the check interval, and repeats, as user `soularr` (uid 1000) |
 
-When a shared folder is set, each start also creates a short-lived `share-check` subcontainer to find out whether that folder exists.
+Two short-lived subcontainers may run while the package works out its configuration: `share-check`, when a shared folder is set, finds out whether that folder exists, and `download-folder`, when the download folder is on a shared volume, creates it if it is missing.
 
-Two oneshots run as root before the daemons: `prepare-downloads` gives uid 1000 ownership of the download folder itself (not its contents), and `prepare-soularr` does the same for Soularr's data directory.
+Two oneshots run as root before the daemons: `prepare-downloads` gives uid 1000 ownership of the download folder itself (not its contents), except on a network share, whose files keep the share's own ownership (a drive whose filesystem refuses `chown` is logged and left as it is), and `prepare-soularr` does the same for Soularr's data directory.
 
 ## Volume and Data Layout
 
-The package has two volumes of its own and mounts one folder or two from the selected file manager. While the Lidarr method is Soularr, the package's own code also mounts Lidarr's shared key directory.
+The package has two volumes of its own and mounts the download folder and the shared folder, each from a file manager or a StartOS shared volume. While the Lidarr method is Soularr, the package's own code also mounts the volume Lidarr publishes its API key on.
 
-| Volume / source                      | Mounted in    | Mount point                                                             | Contents                                                                               |
-| ------------------------------------ | ------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `startos`                            | —             | —                                                                       | `store.json`: credentials, generated keys, and the choices made in actions             |
-| `main`, subpath `slskd`              | `slskd-sub`   | `/app`                                                                  | `slskd.yml`, slskd's SQLite databases in `data/`, `logs/`, and `incomplete/` downloads |
-| `main`, subpath `soularr`            | `soularr-sub` | `/data`                                                                 | Soularr's `config.ini` and its state files (search attempts, failed imports)           |
-| File manager `data`, download folder | both          | `/mnt/filebrowser/<folder>` or `/mnt/nextexplorer/<folder>`, read-write | Finished downloads                                                                     |
-| File manager `data`, shared folder   | `slskd-sub`   | `/mnt/filebrowser/<folder>` or `/mnt/nextexplorer/<folder>`, read-only  | Files shared with other Soulseek users                                                 |
-| Lidarr `startos`, subpath `share`    | package code  | `startos:/lidarr-share`, read-only                                      | Lidarr's API key                                                                       |
+| Volume / source           | Mounted in    | Mount point                        | Contents                                                                               |
+| ------------------------- | ------------- | ---------------------------------- | -------------------------------------------------------------------------------------- |
+| `startos`                 | —             | —                                  | `store.json`: credentials, generated keys, and the choices made in actions             |
+| `main`, subpath `slskd`   | `slskd-sub`   | `/app`                             | `slskd.yml`, slskd's SQLite databases in `data/`, `logs/`, and `incomplete/` downloads |
+| `main`, subpath `soularr` | `soularr-sub` | `/data`                            | Soularr's `config.ini` and its state files (search attempts, failed imports)           |
+| Download folder           | both          | See below, read-write              | Finished downloads                                                                     |
+| Shared folder             | `slskd-sub`   | See below, read-only               | Files shared with other Soulseek users                                                 |
+| Lidarr `public`           | package code  | `startos:/lidarr-share`, read-only | Lidarr's API key                                                                       |
 
-The download folder is mounted at the same path Lidarr uses for that file manager (`/mnt/filebrowser`, `/mnt/nextexplorer`), so the path Soularr hands to Lidarr is valid inside Lidarr. Only the download folder and the shared folder are mounted, not the rest of the file manager's storage. Incomplete downloads stay on `main` and move to the download folder when they finish.
+The mount point depends on where the folder is:
+
+| Location            | Source                                                  | Mount point                           |
+| ------------------- | ------------------------------------------------------- | ------------------------------------- |
+| Shared volume       | The StartOS shared volume, granted to slskd by the user | `/mnt/volumes/<volume name>/<folder>` |
+| FileBrowser Quantum | Its `data` volume                                       | `/mnt/filebrowser/<folder>`           |
+| NextExplorer        | Its `data` volume                                       | `/mnt/nextexplorer/<folder>`          |
+
+These are the paths Lidarr and Downtify use for the same locations, so the path slskd reports is valid inside them. The package mounts the parent of the download folder, not the whole volume: for the default `Downloads/soulseek` on a volume named Media, that mount is `/mnt/volumes/Media/Downloads`. Finished files are `/mnt/volumes/Media/Downloads/soulseek`. Partials are the hidden sibling `/mnt/volumes/Media/Downloads/.soulseek-incomplete`, on the same mount, because slskd renames a finished file and that rename fails across mount points. `store.json` keeps a shared volume's id, not its name: after a rename, slskd restarts with the new path. A folder with no parent, such as `slskd` at the root of a file manager, mounts that whole data root so the partials can sit beside it.
 
 ## File Models
 
@@ -75,7 +85,7 @@ The package owns three files. The two configuration files are rewritten whole on
 
 `slskd.yml` sets remote configuration and remote file management off, the startup version check off, the downloads and incomplete directories, the shared directory (or none), the web listener (port 5030 on `0.0.0.0`, HTTPS off), authentication (user `admin`, the stored password, the stored JWT key, and the API keys), the Soulseek username, password, and listen port 50300, and the upload and download slot and speed limits from Transfer Limits (a limit left empty is omitted, which slskd treats as unlimited). Because remote configuration is off, slskd's web UI cannot edit the file, and every other slskd option keeps its upstream default.
 
-`slskd.yml` holds up to three API keys. `startos` (read-only), used by the Soulseek health check, and `soularr` (read-write), present only while the Lidarr method is Soularr, are limited to `127.0.0.1/32,::1/128`. `lidarr` (administrator), present only while the method is Lidarr plugin, is limited to the StartOS container bridge, `10.0.3.0/24,fd00:3::/64`. It is an administrator key because Tubifarry's connection test reads `/api/v0/options`, which slskd reserves for that role; with remote configuration off it still cannot change slskd's settings.
+`slskd.yml` holds up to four API keys. `startos` (read-only), used by the Soulseek health check, and `soularr` (read-write), present only while the Lidarr method is Soularr, are limited to `127.0.0.1/32,::1/128`. `downtify` (read-write) is always present and limited to the StartOS container bridge, `10.0.3.0/24,fd00:3::/64`, which is where another package on this server connects. Connect Downtify shows it. `lidarr` (administrator), present only while the method is Lidarr plugin, uses the same bridge limit. It is an administrator key because Tubifarry's connection test reads `/api/v0/options`, which slskd reserves for that role; with remote configuration off it still cannot change slskd's settings. Downtify does not need that endpoint: its connection check accepts `/api/v0/application` or `/api/v0/transfers/downloads`, and its searches and transfers are read-write operations.
 
 `config.ini` sets Lidarr's API key, bridge address, and download path; slskd's API key, address (`http://127.0.0.1:5030`), and download path; `search_type = incrementing_page`; `log_to_file = False`, so Soularr logs only to the service log; and the Soularr values from the Lidarr action: `allowed_filetypes`, `download_filtering`, `album_prepend_artist`, `minimum_filename_match_ratio`, `search_source`, and `number_of_albums_to_grab`. Every other Soularr option uses Soularr's built-in fallback.
 
@@ -85,13 +95,13 @@ Environment variables set by the package: `PUID`, `PGID`, and `TZ` for slskd, re
 
 All three dependencies are optional, and each is declared only while the package uses it.
 
-| Dependency          | Declared while               | Kind                              | Mounted                                                             | Why                                                   |
-| ------------------- | ---------------------------- | --------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------- |
-| FileBrowser Quantum | It is the download location  | `exists`                          | `data`: the download folder read-write, the shared folder read-only | Holds finished downloads and the shared folder        |
-| NextExplorer        | It is the download location  | `exists`                          | `data`: the download folder read-write, the shared folder read-only | Holds finished downloads and the shared folder        |
-| Lidarr              | The Lidarr method is Soularr | `running`, health check `primary` | `startos`, subpath `share`, read-only                               | Supplies the missing-album list and imports downloads |
+| Dependency          | Declared while                                    | Kind                              | Mounted                                                             | Why                                                   |
+| ------------------- | ------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------- |
+| FileBrowser Quantum | It holds the download folder or the shared folder | `exists`                          | `data`: the download folder read-write, the shared folder read-only | Holds the folder chosen in it                         |
+| NextExplorer        | It holds the download folder or the shared folder | `exists`                          | `data`: the download folder read-write, the shared folder read-only | Holds the folder chosen in it                         |
+| Lidarr              | The Lidarr method is Soularr                      | `running`, health check `primary` | `public`, read-only                                                 | Supplies the missing-album list and imports downloads |
 
-The file manager only has to be installed, not running. If it is uninstalled, slskd refuses to start with a message naming it. Lidarr is reached at its bridge address on its `ui-multi` host, port 8686, with the key it publishes in `share/api-key`. While Lidarr is uninstalled, the Soularr daemon is not started and the `lidarr-missing` health check reports it. With the Lidarr plugin method, Lidarr is not a dependency: Lidarr dials slskd, at slskd's bridge address, which the Lidarr action shows.
+Shared volumes are not dependencies: StartOS provides them, and the user grants slskd access to each one. A file manager only has to be installed, not running. If the one holding the download folder is uninstalled, slskd refuses to start with a message naming it; if the one holding only the shared folder is, the Sharing check fails and slskd runs without a share. Lidarr is reached at its bridge address on its `ui-multi` host, port 8686, with the key it publishes as `api-key` on its `public` volume; a Lidarr too old to have that volume shows the `lidarr-key` health check. While Lidarr is uninstalled, the Soularr daemon is not started and the `lidarr-missing` health check reports it. With the Lidarr plugin method, Lidarr is not a dependency: Lidarr dials slskd, at slskd's bridge address, which the Lidarr action shows.
 
 ## Network Access and Interfaces
 
@@ -104,13 +114,13 @@ Two interfaces: the web UI and the Soulseek peer port.
 
 The peer port's external port must also be 50300: slskd reports its listen port to the Soulseek server, and other users dial that number. When another service already holds 50300, the Soulseek Network health check says so. Without incoming connections, slskd still works, with fewer search results and some users unreachable.
 
-slskd connects out to the Soulseek server (`vps.slsknet.org`, port 2271) and directly to other users, so they learn the server's outgoing IP address. The `startos` and `soularr` keys work only from inside the package. The `lidarr` key works for requests arriving from the container bridge.
+slskd connects out to the Soulseek server (`vps.slsknet.org`, port 2271) and directly to other users, so they learn the server's outgoing IP address. The `startos` and `soularr` keys work only from inside the package. The `downtify` and `lidarr` keys work for requests arriving from the container bridge. Another package reaches the web interface at `startos.internal:<assigned port>`. The package asks for port 5030; StartOS may assign another if 5030 is taken. Connect Downtify reads the live address with `getBridgeAddress`.
 
 ## Installation and First-Run Flow
 
 slskd's default `slskd`/`slskd` login is never active: the package writes its own credentials before slskd first starts.
 
-1. Init generates the JWT signing key and the three API keys and stores them in `store.json`.
+1. Init generates the JWT signing key and the four API keys (`startos`, `soularr`, `downtify`, `lidarr`) and stores them in `store.json`. The `downtify` key is written into `slskd.yml` on every start, so a restart does not replace it.
 2. Three critical tasks hold the service until the admin password, the Soulseek account, and the download location are set (see [Tasks](#tasks)).
 3. On start, the package writes `slskd.yml`, prepares the download folder, and starts slskd.
 
@@ -122,9 +132,10 @@ Every action saves to `store.json`. While the service runs, the package rebuilds
 
 - **Set Admin Password / Reset Admin Password** — Run at install, and again to rotate the password. It generates a 32-character password and a new JWT signing key, and returns the username `admin` and the password. Each run replaces the previous password and signs out every browser session.
 - **Soulseek Account** — Run at install, or when the Soulseek Network check reports a refused login. It sets the Soulseek username and password. The password field is pre-filled with a random value. Safe to repeat.
-- **Download Folder** (id `download-location`) — Run at install, or to move downloads. It chooses FileBrowser Quantum or NextExplorer and a folder in it; the folder is created if missing. Files already downloaded stay where they are. It refuses a folder that is, contains, or sits inside the shared folder.
-- **Shared Folder** (id `sharing`) — Run to share a folder, or clear the field to stop sharing. The folder must already exist in the same file manager as the download location. slskd scans it after the restart; a large library takes a while to scan. It refuses a folder that is, contains, or sits inside the download folder.
-- **Transfer Limits** — Run to cap upload or download slots or bandwidth, for example when Soulseek traffic slows the rest of your network. Upload slots default to 10; the other limits are empty, meaning unlimited. Safe to repeat.
+- **Download Folder** (id `download-location`) — Run at install, or to move downloads. It chooses a shared volume, FileBrowser Quantum, or NextExplorer, and a folder in it; the folder is created if missing, and a hidden incomplete sibling is created beside it. Nothing saved yet, and a writable volume named Media, selects that volume and `Downloads/soulseek`. Only shared volumes slskd has read/write access to can be picked. Files already downloaded stay where they are. It refuses a folder that is, contains, or sits inside the shared folder, or that would take in the partials.
+- **Shared Folder** (id `sharing`) — Run to share one folder, or choose Share nothing to stop. Share nothing is the default. The folder can be on any shared volume slskd can read or in either file manager, whether or not the download folder is there too, and must already exist. Choosing a shared volume offers the volume named Media and the folder `Music`, read-only. On a shared volume, an empty folder field shares the whole volume. slskd scans it after the restart; a large library takes a while to scan. It refuses a folder that is, contains, or sits inside the download folder or the partials folder.
+- **Transfer Limits** — Run to cap upload or download slots or bandwidth. Upload slots default to 1 and the upload speed limit to 50 KiB/s. Download limits are empty, meaning unlimited. Safe to repeat.
+- **Connect Downtify** (id `connect-downtify`) — Shows slskd's bridge URL (`http://startos.internal:<port>`) and the `downtify` API key, plus the completed-download path as another container sees it. The key is the one init stored. Running the action again shows the same key. It does not change the Lidarr or Soularr settings.
 - **Lidarr** (id `lidarr-automation`) — Chooses how Lidarr gets albums from Soulseek: Off, Lidarr plugin, or Soularr. The two methods exclude each other, because Soularr clears slskd's list of completed downloads after each pass and Tubifarry tracks its downloads through that list. **Lidarr plugin** adds the `lidarr` API key to `slskd.yml` and returns slskd's bridge URL and that key, to enter in Lidarr's Slskd indexer and Slskd download client (both come with the Tubifarry plugin, which the user installs in Lidarr under System > Plugins). Lidarr then searches, downloads, and imports on its own, and, with newer Tubifarry builds, recovers its downloads after slskd or Lidarr restarts (Lidarr's default install, 2.1.1, does not). Run the action again to see the URL and key. **Soularr** starts the Soularr daemon, declares Lidarr as a running dependency, adds the `soularr` key, and sets what Soularr searches for and accepts: preferred file types, music files only, artist in searches, filename match, which albums to search for, albums per check, and the wait between passes. Raise the filename match or turn on artist searches when Soularr picks wrong albums; lower them when it finds too little. Soularr keeps the albums it is waiting on in memory only, so an album still downloading when Soularr restarts finishes in slskd but is never imported: it stays in the download folder under the uploader's folder name, and Lidarr fetches it again. Changing the method restarts slskd. Safe to repeat.
 
 ## Tasks
@@ -139,33 +150,35 @@ Three critical tasks are raised at install. Each blocks the service from startin
 
 ## Health Checks
 
-Up to four checks appear, depending on the configuration.
+Up to four checks appear, depending on the configuration. When the shared volume holding the download folder cannot be used, slskd does not run and Download Folder is the only check.
 
-| Check             | Id               | Shown                                                          | Probes                                                                                 |
-| ----------------- | ---------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Web Interface     | `primary`        | Always                                                         | `GET /health` on port 5030                                                             |
-| Soulseek Network  | `soulseek`       | Always                                                         | `GET /api/v0/application` with the `startos` key; reads the server login state         |
-| Sharing           | `sharing`        | A shared folder is set                                         | Whether the folder existed at start (checked once)                                     |
-| Lidarr Automation | `soularr`        | The Lidarr method is Soularr                                   | Lidarr's `system/status`, then whether Lidarr's file listing shows the download folder |
-| Lidarr Automation | `lidarr-missing` | The method is Soularr but Lidarr is not installed              | Reports that Lidarr is not installed                                                   |
-| Lidarr Automation | `lidarr-key`     | The method is Soularr but Lidarr has not published its API key | Reports that Lidarr has not shared its key                                             |
+| Check             | Id                | Shown                                                          | Probes                                                                                 |
+| ----------------- | ----------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Web Interface     | `primary`         | Always                                                         | `GET /health` on port 5030                                                             |
+| Soulseek Network  | `soulseek`        | Always                                                         | `GET /api/v0/application` with the `startos` key; reads the server login state         |
+| Sharing           | `sharing`         | A shared folder is set                                         | Whether the folder was found, and its volume available, when slskd was configured      |
+| Download Folder   | `download-folder` | The download folder's shared volume cannot be used             | Reports why slskd is not running                                                       |
+| Lidarr Automation | `soularr`         | The Lidarr method is Soularr                                   | Lidarr's `system/status`, then whether Lidarr's file listing shows the download folder |
+| Lidarr Automation | `lidarr-missing`  | The method is Soularr but Lidarr is not installed              | Reports that Lidarr is not installed                                                   |
+| Lidarr Automation | `lidarr-key`      | The method is Soularr but Lidarr has not published its API key | Reports that Lidarr has not shared its key                                             |
 
 - **Soulseek Network** has a 60-second grace period. "Connecting" between retries is normal right after a start. "Connected, but the login was refused" means the username belongs to someone else or the password is wrong: change them in Soulseek Account. "Not connected" means slskd cannot reach the Soulseek server; slskd keeps retrying on its own, waiting longer after each failure (up to about 5 minutes), so restarting slskd reconnects sooner once the network is back. "slskd has stopped retrying" means slskd's reconnect watchdog is off (`connectionWatchdog.isEnabled` is false in `/api/v0/application`). slskd turns it off after three disconnects, which its log names: "disconnected by the user" (the web interface's disconnect control), "invalid username or password", or "another client logged in using the same username". It stays offline until someone connects again in the web interface or restarts slskd. A success message that mentions a different peer port means incoming connections cannot reach slskd until port 50300 is free.
-- **Sharing** failing means the folder was not found, so nothing is shared. Create the folder in the file manager, then restart slskd.
-- **Lidarr Automation** (`soularr`) failing with "cannot see" means Lidarr does not mount the same file manager, so it cannot import: select that file manager in Lidarr's Media Storage action. "Cannot reach Lidarr" or an HTTP code means Lidarr is down or its key changed; a key change is picked up without a restart.
+- **Sharing** failing means nothing is shared, while slskd keeps running. "Was not found" means the folder is missing: create it, then restart slskd. "Is not available" means its shared volume is offline; sharing resumes by itself once the volume is back, which restarts slskd. "No longer has access" means slskd's access to the volume was removed, the volume was deleted, or a restore gave it a new id: give access again in StartOS, or choose the volume again in Shared Folder.
+- **Download Folder** appears only as a failure. The volume is offline, slskd's access to it was removed or is read-only, or the folder could not be created. slskd starts by itself once the volume is available with read/write access; the package tries again whenever StartOS reports a change to the volume, and every minute while the volume cannot be opened. After a restore, run Download Folder and choose the volume again, because a restored volume has a new id.
+- **Lidarr Automation** (`soularr`) failing with "cannot see" means Lidarr has no access to where the download folder is, so it cannot import: give Lidarr read/write access to the shared volume in StartOS, or select the file manager in Lidarr's Media Storage action. "Cannot reach Lidarr" or an HTTP code means Lidarr is down or its key changed; a key change is picked up without a restart.
 
 ## Backups and Restore
 
-Both volumes are copied whole with `ofVolumes`, excluding `slskd/incomplete`, `slskd/downloads` (unused, since downloads go to the file manager), `slskd/logs`, and `slskd/data/backups` (slskd's own share-cache backups, rebuilt by a scan).
+Both volumes are copied whole with `ofVolumes`, excluding `slskd/incomplete`, `slskd/downloads` (unused, since downloads go elsewhere), `slskd/logs`, and `slskd/data/backups` (slskd's own share-cache backups, rebuilt by a scan).
 
-Finished downloads and the shared folder live in the file manager and are backed up with it, not here. A restore brings back the credentials, keys, settings, slskd's databases (transfer and search history), and Soularr's state. Incomplete downloads are lost and start over. Restore the file manager, and Lidarr if the Lidarr method was Soularr, so that the next start finds them.
+Finished downloads and the shared folder are not backed up here. A file manager's files are backed up with that file manager, and a shared volume is backed up only if the user includes it in the StartOS backup. A restore brings back the credentials, keys, settings, slskd's databases (transfer and search history), and Soularr's state. Incomplete downloads are lost and start over. Restore the file manager, and Lidarr if the Lidarr method was Soularr, so that the next start finds them. Access to shared volumes is not restored: grant it again and choose the volume again in Download Folder and Shared Folder.
 
 ## Limitations and Differences
 
 1. slskd options that no action sets cannot be changed: remote configuration is off and `slskd.yml` is rewritten on every start. This covers per-user upload limits, user groups, blacklists, integrations (webhooks, scripts, FTP, Pushbullet), chat rooms, and the user profile.
-2. Downloads go only to FileBrowser Quantum or NextExplorer; there is no download folder on the package's own volume.
-3. One shared folder, in the same file manager as the download location, and not overlapping the download folder. Whether it exists is checked only at start.
-4. You cannot add your own slskd API keys. The only key usable from outside the package is the `lidarr` key, created by the Lidarr plugin method and limited to the container bridge.
+2. Downloads go only to a shared volume, FileBrowser Quantum, or NextExplorer; there is no download folder on the package's own volume.
+3. One shared folder, not overlapping the download folder. Whether it exists is checked only when slskd is configured. The overlap check compares folders within one location, so it cannot tell when a shared volume and a file manager lead to the same files.
+4. You cannot add your own slskd API keys. From another package, the `downtify` key (read-write, always on, container bridge) is the one to use. The `lidarr` key is a separate administrator key, created only by the Lidarr plugin method, and is also limited to the container bridge. The `startos` and `soularr` keys are localhost-only.
 5. Soularr's web UI is not included: it has no login and shows both API keys. Soularr settings that the Lidarr action does not set, such as blacklists and accepted release countries, use its built-in defaults.
 6. The admin username is always `admin`.
 7. slskd's own HTTPS listener is off and its web listener is IPv4-only inside the container.
@@ -184,6 +197,7 @@ volumes:
   startos: (store.json, not mounted)
   main/slskd: /app
   main/soularr: /data
+shared_volumes: /mnt/volumes/<name>/<parent> (download parent rw; default Media/Downloads; shared folder ro)
 file_models:
   - startos:/store.json
   - main:/slskd/slskd.yml
@@ -203,6 +217,7 @@ actions:
   - download-location
   - sharing
   - transfer-limits
+  - connect-downtify
   - lidarr-automation
 tasks:
   - { action: set-admin-password, severity: critical }
@@ -212,6 +227,7 @@ health_checks:
   - primary
   - soulseek
   - sharing
+  - download-folder
   - soularr
   - lidarr-missing
   - lidarr-key

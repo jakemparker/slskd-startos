@@ -106,7 +106,7 @@ export const lidarrAutomation = sdk.Action.withInput(
   async () => ({
     name: 'Lidarr',
     description: i18n(
-      'Download the albums Lidarr wants from Soulseek. Lidarr moves each finished album from the download folder into its own Root Folder. Requires Lidarr, using the same file manager as slskd. Changing the method restarts slskd.',
+      'Download the albums Lidarr wants from Soulseek. Lidarr moves each finished album from the download folder into its own Root Folder. Requires Lidarr, with access to the shared volume or file manager that holds the download folder. Changing the method restarts slskd.',
     ),
     warning: null,
     allowedStatuses: 'any',

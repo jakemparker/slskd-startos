@@ -11,39 +11,41 @@ export const short = {
 
 export const long = {
   en_US:
-    'slskd connects your server to the Soulseek peer-to-peer network, so you can search for music, download it, and share your own library from a web interface. Optionally, Soularr reads the albums Lidarr is missing, downloads them through slskd, and hands them to Lidarr to rename and file.',
+    'slskd connects your server to the Soulseek peer-to-peer network, so you can search for music, download it, and share your own library from a web interface. Connect Downtify shows the address and API key another app on this server uses. Optionally, Soularr reads the albums Lidarr is missing, downloads them through slskd, and hands them to Lidarr to rename and file.',
   es_ES:
-    'slskd conecta tu servidor a la red entre pares Soulseek para que puedas buscar música, descargarla y compartir tu propia biblioteca desde una interfaz web. Opcionalmente, Soularr lee los álbumes que le faltan a Lidarr, los descarga con slskd y se los entrega a Lidarr para que los renombre y archive.',
+    'slskd conecta tu servidor a la red entre pares Soulseek para que puedas buscar música, descargarla y compartir tu propia biblioteca desde una interfaz web. Conectar Downtify muestra la dirección y la clave de API que usa otra aplicación de este servidor. Opcionalmente, Soularr lee los álbumes que le faltan a Lidarr, los descarga con slskd y se los entrega a Lidarr para que los renombre y archive.',
   de_DE:
-    'slskd verbindet deinen Server mit dem Peer-to-Peer-Netzwerk Soulseek, damit du über eine Weboberfläche Musik suchen, herunterladen und deine eigene Bibliothek teilen kannst. Optional liest Soularr die Alben, die Lidarr fehlen, lädt sie über slskd herunter und übergibt sie Lidarr zum Umbenennen und Einsortieren.',
+    'slskd verbindet deinen Server mit dem Peer-to-Peer-Netzwerk Soulseek, damit du über eine Weboberfläche Musik suchen, herunterladen und deine eigene Bibliothek teilen kannst. Downtify verbinden zeigt die Adresse und den API-Schlüssel, die eine andere App auf diesem Server nutzt. Optional liest Soularr die Alben, die Lidarr fehlen, lädt sie über slskd herunter und übergibt sie Lidarr zum Umbenennen und Einsortieren.',
   pl_PL:
-    'slskd łączy Twój serwer z siecią peer-to-peer Soulseek, dzięki czemu możesz wyszukiwać muzykę, pobierać ją i udostępniać własną bibliotekę z poziomu interfejsu webowego. Opcjonalnie Soularr odczytuje albumy, których brakuje w Lidarr, pobiera je przez slskd i przekazuje do Lidarr, który zmienia ich nazwy i je porządkuje.',
+    'slskd łączy Twój serwer z siecią peer-to-peer Soulseek, dzięki czemu możesz wyszukiwać muzykę, pobierać ją i udostępniać własną bibliotekę z poziomu interfejsu webowego. Połącz Downtify pokazuje adres i klucz API, których używa inna aplikacja na tym serwerze. Opcjonalnie Soularr odczytuje albumy, których brakuje w Lidarr, pobiera je przez slskd i przekazuje do Lidarr, który zmienia ich nazwy i je porządkuje.',
   fr_FR:
-    "slskd connecte votre serveur au réseau pair-à-pair Soulseek pour rechercher de la musique, la télécharger et partager votre propre bibliothèque depuis une interface web. En option, Soularr lit les albums qui manquent à Lidarr, les télécharge via slskd et les confie à Lidarr pour qu'il les renomme et les range.",
+    "slskd connecte votre serveur au réseau pair-à-pair Soulseek pour rechercher de la musique, la télécharger et partager votre propre bibliothèque depuis une interface web. Connecter Downtify affiche l'adresse et la clé API qu'utilise une autre application de ce serveur. En option, Soularr lit les albums qui manquent à Lidarr, les télécharge via slskd et les confie à Lidarr pour qu'il les renomme et les range.",
 }
 
 export const filebrowserDescription = {
   en_US:
-    'Stores finished downloads when FileBrowser Quantum is the download location',
+    'Holds the download folder or the shared folder when you choose FileBrowser Quantum for it',
   es_ES:
-    'Guarda las descargas terminadas cuando FileBrowser Quantum es la ubicación de descarga',
+    'Contiene la carpeta de descargas o la carpeta compartida cuando eliges FileBrowser Quantum para ella',
   de_DE:
-    'Speichert fertige Downloads, wenn FileBrowser Quantum der Download-Ort ist',
+    'Enthält den Download-Ordner oder den freigegebenen Ordner, wenn du FileBrowser Quantum dafür wählst',
   pl_PL:
-    'Przechowuje ukończone pobrania, gdy FileBrowser Quantum jest lokalizacją pobierania',
+    'Zawiera folder pobierania lub udostępniany folder, gdy wybierzesz dla niego FileBrowser Quantum',
   fr_FR:
-    "Stocke les téléchargements terminés lorsque FileBrowser Quantum est l'emplacement de téléchargement",
+    'Contient le dossier de téléchargement ou le dossier partagé lorsque vous choisissez FileBrowser Quantum pour celui-ci',
 }
 
 export const nextexplorerDescription = {
-  en_US: 'Stores finished downloads when NextExplorer is the download location',
+  en_US:
+    'Holds the download folder or the shared folder when you choose NextExplorer for it',
   es_ES:
-    'Guarda las descargas terminadas cuando NextExplorer es la ubicación de descarga',
-  de_DE: 'Speichert fertige Downloads, wenn NextExplorer der Download-Ort ist',
+    'Contiene la carpeta de descargas o la carpeta compartida cuando eliges NextExplorer para ella',
+  de_DE:
+    'Enthält den Download-Ordner oder den freigegebenen Ordner, wenn du NextExplorer dafür wählst',
   pl_PL:
-    'Przechowuje ukończone pobrania, gdy NextExplorer jest lokalizacją pobierania',
+    'Zawiera folder pobierania lub udostępniany folder, gdy wybierzesz dla niego NextExplorer',
   fr_FR:
-    "Stocke les téléchargements terminés lorsque NextExplorer est l'emplacement de téléchargement",
+    'Contient le dossier de téléchargement ou le dossier partagé lorsque vous choisissez NextExplorer pour celui-ci',
 }
 
 export const lidarrDescription = {

@@ -11,5 +11,6 @@ export const seedSecrets = sdk.setupOnInit(async (effects) => {
     startosApiKey: store?.startosApiKey ?? secret(),
     soularrApiKey: store?.soularrApiKey ?? secret(),
     pluginApiKey: store?.pluginApiKey ?? secret(),
+    downtifyApiKey: store?.downtifyApiKey ?? secret(),
   })
 })

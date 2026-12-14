@@ -86,13 +86,15 @@ export async function lidarrStatus({
   address,
   apiKey,
   downloadDir,
-  fileManager,
+  storage,
+  onVolume,
   minutes,
 }: {
   address: string
   apiKey: string
   downloadDir: string
-  fileManager: string
+  storage: string
+  onVolume: boolean
   minutes: number
 }): Promise<Result> {
   const get = (path: string) =>
@@ -123,10 +125,15 @@ export async function lidarrStatus({
     if (!visible) {
       return {
         result: 'failure',
-        message: i18n(
-          'Lidarr cannot see ${folder}, so it cannot import downloads. In Lidarr, run Media Storage and select ${fileManager}.',
-          { folder: downloadDir, fileManager },
-        ),
+        message: onVolume
+          ? i18n(
+              'Lidarr cannot see ${folder}, so it cannot import downloads. In StartOS, give Lidarr read/write access to the shared volume ${volume}.',
+              { folder: downloadDir, volume: storage },
+            )
+          : i18n(
+              'Lidarr cannot see ${folder}, so it cannot import downloads. In Lidarr, run Media Storage and select ${fileManager}.',
+              { folder: downloadDir, fileManager: storage },
+            ),
       }
     }
   } catch {

@@ -8,18 +8,24 @@ bare clone with no workspace, the full guide is at <https://docs.start9.com/pack
 
 ## Traps in this package
 
-- The download folder is mounted at `/mnt/filebrowser/<folder>` or `/mnt/nextexplorer/<folder>`
-  because Lidarr mounts those file managers at the same roots. Soularr passes the slskd path to
-  Lidarr unchanged, so changing a mountpoint here breaks imports.
+- The roots `/mnt/volumes/<name>`, `/mnt/filebrowser` and `/mnt/nextexplorer` are the ones Lidarr
+  uses. slskd's and Soularr's paths reach Lidarr unchanged, so changing a mountpoint here breaks
+  imports.
 - The `startos` and `soularr` API keys are limited to localhost. The package's JavaScript and
   the Soularr subcontainer reach slskd at `127.0.0.1:5030`, which works because they share one
-  network namespace with `slskd-sub`. Only the `lidarr` key, for Lidarr's plugin, accepts the
-  container bridge.
+  network namespace with `slskd-sub`. The `downtify` key (read/write, always written into
+  `slskd.yml`) and the `lidarr` key (administrator, only while the Lidarr plugin method is on)
+  accept the container bridge, which is where other packages on this server connect.
+- Incomplete downloads are a hidden sibling of the complete folder (`Downloads/.soulseek-incomplete`
+  next to `Downloads/soulseek`) on the same mount. slskd renames a finished file into the complete
+  folder, and that rename fails across mount points.
 - `main` returns `sdk.Daemons.dynamic`, which does not hash closures. A health check that reads
   a value slskd's configuration does not contain must read it from `live`, or it keeps the value
   from the build that started it.
 - Soularr's config parser expands `$`. Any user text written into `config.ini` must exclude it,
-  which is what `folderPattern` and the file-type pattern enforce.
+  which is what `folderPattern` and the file-type pattern enforce; a shared volume's name can
+  contain it, so `main.ts` doubles it there.
+- Mounting a missing folder creates it in a file manager but fails on a shared volume.
 - `web.ip_address` is `0.0.0.0` because slskd's default `[::]` aborts where IPv6 is unavailable.
 - Soularr's web UI is deliberately left out of the image: it has no authentication and its
   `/api/config` returns both API keys.
