@@ -1,0 +1,30 @@
+name: Start Tor
+description: |
+  Starts Tor on this runner when start-cli needs it to reach a StartOS
+  registry. Tor is installed and started when a proxy URL is set, or when a
+  registry host ends in .onion. The step waits until 127.0.0.1:9050 accepts
+  SOCKS5 connections and Tor has bootstrapped. When a registry is a .onion
+  address and no proxy was given, the output proxy is socks5h://127.0.0.1:9050.
+inputs:
+  proxy:
+    description: 'Proxy URL from REGISTRY_PROXY. Empty when unset.'
+    required: false
+    default: ''
+  registries:
+    description: 'Registry URLs this job contacts, one per line.'
+    required: false
+    default: ''
+outputs:
+  proxy:
+    description: 'Proxy URL to pass to configure-registry-proxy. Empty when start-cli should connect directly.'
+    value: ${{ steps.start.outputs.proxy }}
+runs:
+  using: composite
+  steps:
+    - name: Start Tor
+      id: start
+      shell: bash
+      env:
+        PROXY: ${{ inputs.proxy }}
+        REGISTRIES: ${{ inputs.registries }}
+      run: bash "$GITHUB_ACTION_PATH/start-tor.sh"

@@ -1,5 +1,9 @@
 name: Tag and Release
 
+# Vendored from Start9Labs/start-technologies/.github/workflows/tagAndRelease.yml
+# (master @ d61ad86e33acf9faf3328670acae8bd6545525f6). The tag job starts Tor
+# before it queries the reference registry, then runs this repo's release
+# workflow so the publish runner does the same.
 on:
   push:
     branches: ['master']
@@ -9,16 +13,116 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
+env:
+  REFERENCE_REGISTRY: ${{ vars.REFERENCE_REGISTRY }}
+  REGISTRY_PROXY: ${{ vars.REGISTRY_PROXY }}
+
 jobs:
-  tag:
-    uses: Start9Labs/start-technologies/.github/workflows/tagAndRelease.yml@master
+  Tag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.extract.outputs.tag }}
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install start-cli
+        uses: Start9Labs/start-technologies/.github/actions/install-start-cli@master
+
+      # Starts Tor when REGISTRY_PROXY is set or the reference registry host
+      # ends in .onion, and blocks until 127.0.0.1:9050 is ready.
+      - name: Start Tor for registry access
+        id: tor
+        uses: ./.github/actions/start-tor
+        with:
+          proxy: ${{ env.REGISTRY_PROXY }}
+          registries: ${{ env.REFERENCE_REGISTRY }}
+
+      - name: Configure registry proxy
+        uses: Start9Labs/start-technologies/.github/actions/configure-registry-proxy@master
+        with:
+          proxy: ${{ steps.tor.outputs.proxy }}
+
+      - name: Set up developer signing key
+        uses: Start9Labs/start-technologies/.github/actions/configure-developer-key@master
+        with:
+          key: ${{ secrets.DEV_KEY }}
+
+      - name: Extract package ID and version
+        id: extract
+        uses: Start9Labs/start-technologies/.github/actions/extract-version@master
+
+      # DEV_KEY must have read access on REFERENCE_REGISTRY.
+      - name: Check production registry
+        id: check
+        run: |
+          PACKAGE_ID="${{ steps.extract.outputs.package_id }}"
+          VERSION="${{ steps.extract.outputs.version }}"
+          if [ -z "$REFERENCE_REGISTRY" ]; then
+            echo "::error::No reference registry: set the REFERENCE_REGISTRY variable or pass the input."
+            exit 1
+          fi
+
+          # hello-world is the canonical package scaffold, not a released package.
+          # Skipping it here lets every caller (including hello-world's own) use the
+          # identical thin workflow with no per-package guard job.
+          if [ "$PACKAGE_ID" = "hello-world" ]; then
+            echo "Package id is 'hello-world' (template scaffold); skipping release."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "Checking if ${PACKAGE_ID}@${VERSION} exists on ${REFERENCE_REGISTRY}..."
+
+          if ! OUTPUT=$(start-cli --registry="${REFERENCE_REGISTRY}" registry package get "${PACKAGE_ID}" --target-version="${VERSION}"); then
+            echo "::error::Failed to query production registry"
+            exit 1
+          fi
+
+          if [ -n "$OUTPUT" ]; then
+            echo "Version ${VERSION} of ${PACKAGE_ID} already exists on ${REFERENCE_REGISTRY}. Skipping release."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Version ${VERSION} not found on production registry. Proceeding."
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+        shell: bash
+
+      - name: Force-push release tag
+        if: steps.check.outputs.skip == 'false'
+        # Force-push the tag at the current commit. We deliberately do NOT
+        # delete the existing GitHub release here: if the downstream build
+        # fails (e.g. transient infra issue), the previous release stays
+        # intact and the registry's download URLs keep resolving. On a
+        # successful build, softprops/action-gh-release@v3 updates the
+        # release in place and replaces same-named assets.
+        run: |
+          TAG="${{ steps.extract.outputs.tag }}"
+          echo "Force-pushing tag ${TAG} at $(git rev-parse HEAD)..."
+          git tag -f "${TAG}"
+          git push origin -f "refs/tags/${TAG}"
+        shell: bash
+
+  Release:
+    needs: Tag
+    if: needs.Tag.outputs.skip == 'false'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
     with:
-      REFERENCE_REGISTRY: ${{ vars.REFERENCE_REGISTRY }}
+      TAG: ${{ needs.Tag.outputs.tag }}
       RELEASE_REGISTRY: ${{ vars.RELEASE_REGISTRY }}
       S3_S9PKS_BASE_URL: ${{ vars.S3_S9PKS_BASE_URL }}
+      REGISTRY_PROXY: ${{ vars.REGISTRY_PROXY }}
+      PACKAGE_READER_KEYS: ${{ vars.PACKAGE_READER_KEYS }}
     secrets:
       DEV_KEY: ${{ secrets.DEV_KEY }}
       S3_ACCESS_KEY: ${{ secrets.S3_ACCESS_KEY }}
       S3_SECRET_KEY: ${{ secrets.S3_SECRET_KEY }}
-    permissions:
-      contents: write
+      PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
