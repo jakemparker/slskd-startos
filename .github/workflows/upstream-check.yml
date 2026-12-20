@@ -1,0 +1,110 @@
+name: Upstream Check
+
+# Once a day, look for a newer stable slskd or Soularr release. When one is
+# ready, push a branch that updates the pins and advances the package version,
+# verify the TypeScript and version graph, start Build on that branch, and open
+# a pull request against master. Nothing merges or publishes by itself.
+#
+# A push or pull request created with GITHUB_TOKEN does not start pull_request
+# workflows, so this job starts Build with workflow_dispatch (needs actions: write).
+# A PAT is only needed if you want the bump PR's own pull_request checks to run
+# without that dispatch. After merge, Tag and Release builds and publishes.
+#
+# This repository is a GitHub fork, so scheduled workflows stay disabled until
+# they are enabled on the Actions tab. workflow_dispatch still works. GitHub
+# also pauses scheduled workflows in a public repository after 60 days without
+# activity.
+on:
+  schedule:
+    - cron: '41 8 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: upstream-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the update branch
+      pull-requests: write # open the pull request
+      actions: write # start Build on the new branch
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+
+      - name: Find newer upstream releases
+        id: latest
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/upstream_check.py detect | tee /tmp/detect.json
+          python3 - <<'PY'
+          import json
+          info = json.load(open("/tmp/detect.json"))
+          print("skip:", info["skip"])
+          for reason in info["skip_reasons"]:
+              print(reason)
+          PY
+
+      - name: Apply the version bump
+        if: steps.latest.outputs.skip == 'false'
+        run: |
+          set -euo pipefail
+          git switch -c "${{ steps.latest.outputs.branch }}"
+          python3 .github/scripts/upstream_check.py apply
+
+      - name: Verify TypeScript, lint, and the version graph
+        if: steps.latest.outputs.skip == 'false'
+        run: |
+          set -euo pipefail
+          npm ci
+          npx prettier --write startos/versions/*.ts startos/manifest/index.ts
+          npx tsc --noEmit
+          node node_modules/@start9labs/start-sdk/lint.mjs
+          npx prettier --check "startos/**/*.ts"
+          DETECT_JSON="$(cat /tmp/detect.json)" python3 .github/scripts/upstream_check.py verify
+          git diff --stat
+          git diff --quiet && { echo "::error::Bump produced no changes"; exit 1; }
+
+      - name: Push the update branch
+        if: steps.latest.outputs.skip == 'false'
+        run: |
+          set -euo pipefail
+          git add startos/manifest/index.ts soularr.Dockerfile startos/versions
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "${{ steps.latest.outputs.title }} (${{ steps.latest.outputs.next_package }})"
+          git push -q origin HEAD
+
+      - name: Build the branch
+        id: build
+        if: steps.latest.outputs.skip == 'false'
+        # Still open the pull request if this fails: the branch exists now, so later runs skip this release.
+        continue-on-error: true
+        # A push made with this workflow's token starts no other workflow, so start the build directly.
+        run: gh workflow run build.yml --ref "${{ steps.latest.outputs.branch }}"
+
+      - name: Open the pull request
+        if: steps.latest.outputs.skip == 'false'
+        env:
+          BUILD: ${{ steps.build.outcome }}
+        run: |
+          set -euo pipefail
+          if [ "$BUILD" = success ]; then
+            export BUILD_LINE="Build was started on this branch."
+          else
+            export BUILD_LINE="Build could not be started: run Build on this branch from the Actions tab."
+          fi
+          python3 .github/scripts/upstream_check.py pr-body /tmp/detect.json > /tmp/body.md
+          if gh pr create --base master --head "${{ steps.latest.outputs.branch }}" \
+              --title "${{ steps.latest.outputs.title }}" --body-file /tmp/body.md; then
+            exit 0
+          fi
+          echo "::error::Could not open a pull request. Enable Settings → Actions → General → Allow GitHub Actions to create and approve pull requests, then open https://github.com/${{ github.repository }}/compare/master...${{ steps.latest.outputs.branch }}?expand=1"
+          exit 1
