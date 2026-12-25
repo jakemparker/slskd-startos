@@ -37,7 +37,7 @@ If Lidarr or another app will use the downloads, choose storage that it can use 
 4. Start slskd and check the **Soulseek Network** status on its StartOS dashboard. It turns green once you're logged in.
 5. Open the **Web UI** and sign in.
 
-The first time you run **Download Folder**, a shared volume named `Media` is selected for you if slskd has **Read/write** access to one, with the folder `Downloads/soulseek`. This is only a suggestion. You can choose any other volume, file manager or folder.
+The first time you run **Download Folder**, a shared volume named `Media` is selected for you if slskd has **Read/write** access to one, with the folder `Downloads/soulseek`. Otherwise FileBrowser Quantum is selected, so to use a volume with another name, change **Location** to **Shared Volume**. These are only suggestions. You can choose any volume, file manager or folder.
 
 **If Soulseek Network says the login was refused**, the username probably belongs to someone else, or the password is wrong. Run **Soulseek Account** again with a different name, or correct the password.
 
@@ -148,7 +148,7 @@ The **Lidarr Automation** status says if Lidarr can't be reached, or can't see t
 - **slskd has stopped, and the Download Folder status shows an error.** The shared volume that holds the download folder is offline, or slskd lost its access. The status says which. slskd starts by itself once the volume is back with **Read/write** access.
 - **The Sharing status shows an error.** slskd keeps running but shares nothing. The status says whether the folder is missing, its volume is offline, or slskd lost its access.
 - **Another app can't connect.** Run **Connect Another App** again and copy the URL and key exactly.
-- **Another app connects but can't find the files.** Check that it has access to the storage that holds the download folder, and that the path is right for that app.
+- **Another app connects but can't find the files.** Check that it has access to the storage that holds the download folder, and that the path is right for that app. If you renamed the shared volume, slskd follows the new name by itself, but the other app needs the new path from **Connect Another App**.
 - **An album stays in the download folder and never reaches your library.** Check these in Lidarr:
   - The artist's folder may be inside the download folder. Open the artist, choose **Edit**, and set a path in your music library.
   - The album may be flagged **Has unmatched tracks**. Open **Activity > Queue** or **Wanted > Manual Import**, match the files yourself, and import.
