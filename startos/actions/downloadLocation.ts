@@ -20,7 +20,7 @@ const inputSpec = InputSpec.of({
   location: Value.union({
     name: i18n('Location'),
     description: i18n(
-      'The shared volume or file manager that holds the download folder. If you use Lidarr, choose one that Lidarr has access to as well. Otherwise Lidarr cannot see the downloads.',
+      'The shared volume or file manager that holds the download folder. If Lidarr or another app uses the downloads, choose one it has access to as well.',
     ),
     default: 'filebrowser',
     variants: Variants.of({
@@ -101,7 +101,7 @@ export const downloadLocation = sdk.Action.withInput(
   async () => ({
     name: i18n('Download Folder'),
     description: i18n(
-      'The inbox where slskd saves finished downloads. Lidarr collects albums from here and moves them into your music library. Saving restarts slskd.',
+      'Choose where slskd saves finished downloads. Use a folder just for downloads, not your music library. If you use Lidarr, it moves finished albums from here into your library. Saving restarts slskd.',
     ),
     warning: null,
     allowedStatuses: 'any',

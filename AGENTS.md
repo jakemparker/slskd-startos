@@ -15,7 +15,10 @@ bare clone with no workspace, the full guide is at <https://docs.start9.com/pack
   the Soularr subcontainer reach slskd at `127.0.0.1:5030`, which works because they share one
   network namespace with `slskd-sub`. The `downtify` key (read/write, always written into
   `slskd.yml`) and the `lidarr` key (administrator, only while the Lidarr plugin method is on)
-  accept the container bridge, which is where other packages on this server connect.
+  accept the container bridge, which is where other packages on this server connect. StartOS's
+  proxies deliver Web UI requests from there too, so neither key is private to those packages.
+- The `connect-downtify` action id and the `downtify` key name are kept for existing installs. The
+  action is shown as Connect Another App and serves any app.
 - Incomplete downloads are a hidden sibling of the complete folder (`Downloads/.soulseek-incomplete`
   next to `Downloads/soulseek`) on the same mount. slskd renames a finished file into the complete
   folder, and that rename fails across mount points.

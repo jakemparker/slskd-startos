@@ -33,7 +33,7 @@ export const fileManagerTitles: Record<FileManager, string> = {
   nextexplorer: 'NextExplorer',
 }
 
-// The shared volume Downtify already mounts, and the folder it should read.
+// Preselected in Download Folder and Shared Folder when slskd has access to a volume with this name.
 export const mediaVolumeName = 'Media'
 export const defaultVolumeFolder = 'Downloads/soulseek'
 export const defaultShareFolder = 'Music'

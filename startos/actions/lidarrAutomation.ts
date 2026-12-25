@@ -106,7 +106,7 @@ export const lidarrAutomation = sdk.Action.withInput(
   async () => ({
     name: 'Lidarr',
     description: i18n(
-      'Download the albums Lidarr wants from Soulseek. Lidarr moves each finished album from the download folder into its own Root Folder. Requires Lidarr, with access to the shared volume or file manager that holds the download folder. Changing the method restarts slskd.',
+      'Optional. Download the albums Lidarr wants from Soulseek. Lidarr moves each finished album from the download folder into its own Root Folder. Requires Lidarr, with access to the shared volume or file manager that holds the download folder. Changing the method restarts slskd.',
     ),
     warning: null,
     allowedStatuses: 'any',
@@ -189,7 +189,7 @@ export const lidarrAutomation = sdk.Action.withInput(
       version: '1' as const,
       title: i18n('Connect Lidarr'),
       message: i18n(
-        'In Lidarr, install the Tubifarry plugin, then add Slskd under Settings > Indexers and again under Settings > Download Clients. Enter this URL and API key in both. Run this action again to see them later.',
+        'In Lidarr, install the Tubifarry plugin, then add Slskd under Settings > Indexers and again under Settings > Download Clients. Enter this URL and API key in both. The key has administrator rights in slskd, so treat it like a password. Run this action again to see them later.',
       ),
       result: {
         type: 'group' as const,

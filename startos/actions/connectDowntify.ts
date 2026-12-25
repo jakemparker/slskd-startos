@@ -15,9 +15,9 @@ export const connectDowntify = sdk.Action.withoutInput(
   'connect-downtify',
 
   async () => ({
-    name: i18n('Connect Downtify'),
+    name: i18n('Connect Another App'),
     description: i18n(
-      'Shows the address and read/write API key another app on this server uses to control slskd. Downtify is the usual one. The key is created once and kept across restarts.',
+      'Shows the address, API key and download folder that another app on this server, such as Downtify, needs to search and download through slskd. The API key stays the same each time.',
     ),
     warning: null,
     allowedStatuses: 'any',
@@ -51,9 +51,9 @@ export const connectDowntify = sdk.Action.withoutInput(
 
     return {
       version: '1' as const,
-      title: i18n('Connect Downtify'),
+      title: i18n('Connect Another App'),
       message: i18n(
-        'In Downtify, open Settings, then Audio sources, and turn on Use slskd. Enter this URL as the Server URL, this key as the API key, and the path below as the slskd download folder. Run this action again to see them later.',
+        'Enter this URL and API key in the other app. If it also reads the downloaded files, give it access to the storage that holds them and enter the path below. For example, in Downtify open Settings, then Audio sources, turn on Use slskd, and fill in Server URL, API key and slskd download folder. The key can also read and send Soulseek messages, so treat it like a password. Run this action again to see them later.',
       ),
       result: {
         type: 'group' as const,
@@ -80,13 +80,13 @@ export const connectDowntify = sdk.Action.withoutInput(
           },
           {
             type: 'single' as const,
-            name: i18n('Download folder in Downtify'),
+            name: i18n('Download folder path'),
             description: configured
               ? i18n(
-                  'Completed downloads, as a path inside Downtify. Partials stay in a hidden folder beside this one.',
+                  'Where slskd puts finished downloads. An app that sees this storage at another path needs that path instead. Unfinished downloads stay in a hidden folder beside this one.',
                 )
               : i18n(
-                  'Save Download Folder first. With the Media volume granted, the path is /mnt/volumes/Media/Downloads/soulseek.',
+                  'slskd has no download folder it can use yet. Save Download Folder, then run this action again. The path shown is only an example, for a shared volume named Media.',
                 ),
             value: configured ?? defaultMediaDownloadDir,
             masked: false,
