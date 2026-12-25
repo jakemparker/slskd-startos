@@ -70,7 +70,11 @@ jobs:
           npx prettier --check "startos/**/*.ts"
           DETECT_JSON="$(cat /tmp/detect.json)" python3 .github/scripts/upstream_check.py verify
           git diff --stat
-          git diff --quiet && { echo "::error::Bump produced no changes"; exit 1; }
+          # An `&&` list here would end the step with git diff's exit code 1 whenever there are changes.
+          if git diff --quiet; then
+            echo "::error::Bump produced no changes"
+            exit 1
+          fi
 
       - name: Push the update branch
         if: steps.latest.outputs.skip == 'false'
