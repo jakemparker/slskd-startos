@@ -37,9 +37,9 @@ SLSKD_TAG_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 SOULARR_TAG_RE = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+$")
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 PACKAGE_VERSION_RE = re.compile(r"^([0-9]+(?:\.[0-9]+)*):([0-9]+)$")
-# This fork keeps downstream revisions at 100+ so they stay distinct from the
-# community package line that uses :0 through :5 on the same slskd version.
-FORK_REVISION_FLOOR = 100
+# This package's revisions start at 100 so they stay distinct from those of
+# sovsender/slskd-startos, which it is based on.
+REVISION_FLOOR = 100
 
 LOCALES = ("en_US", "es_ES", "de_DE", "pl_PL", "fr_FR")
 
@@ -245,7 +245,7 @@ def next_package_version(current: str, slskd_bump: bool, new_slskd: str) -> str:
     if slskd_bump:
         if not version_gt(new_slskd, upstream) and new_slskd != upstream:
             die(f"refusing to move slskd from {upstream} back to {new_slskd}")
-        return f"{new_slskd}:{FORK_REVISION_FLOOR}"
+        return f"{new_slskd}:{REVISION_FLOOR}"
     return f"{upstream}:{revision + 1}"
 
 
@@ -547,8 +547,8 @@ def verify(info: dict[str, Any] | None = None) -> None:
     upstream, revision = parse_package_version(current_pkg)
     if upstream != slskd:
         die(f"package upstream {upstream} does not match slskd pin {slskd}")
-    if revision < FORK_REVISION_FLOOR:
-        die(f"package revision {revision} is below this fork's floor of {FORK_REVISION_FLOOR}")
+    if revision < REVISION_FLOOR:
+        die(f"package revision {revision} is below this package's floor of {REVISION_FLOOR}")
     if not COMMIT_RE.match(soularr):
         die("SOULARR_COMMIT is not a full commit hash")
 
@@ -656,7 +656,7 @@ def pr_body(info: dict[str, Any], *, build_line: str) -> str:
         "## Version graph",
         "",
         f"`startos/versions/current.ts` is now `{info['next_package']}` with placeholder notes in all five locales. "
-        "A new slskd release resets this fork's revision to `100`. A Soularr-only bump raises the revision by one. "
+        "A new slskd release resets the package revision to `100`. A Soularr-only bump raises the revision by one. "
         "If the outgoing `current.ts` carried a migration, that version was archived into `startos/versions/` and `other`.",
         "",
         "## Build",

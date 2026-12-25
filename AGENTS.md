@@ -19,8 +19,8 @@ bare clone with no workspace, the full guide is at <https://docs.start9.com/pack
   proxies deliver Web UI requests from there too, so neither key is private to those packages.
 - The `connect-downtify` action id and the `downtify` key name are kept for existing installs. The
   action is shown as Connect Another App and serves any app.
-- Incomplete downloads are a hidden sibling of the complete folder (`Downloads/.soulseek-incomplete`
-  next to `Downloads/soulseek`) on the same mount. slskd renames a finished file into the complete
+- Incomplete downloads are a hidden sibling of the complete folder (`slskd/.downloads-incomplete`
+  next to `slskd/downloads`) on the same mount. slskd renames a finished file into the complete
   folder, and that rename fails across mount points.
 - `main` returns `sdk.Daemons.dynamic`, which does not hash closures. A health check that reads
   a value slskd's configuration does not contain must read it from `live`, or it keeps the value

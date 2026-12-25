@@ -114,13 +114,14 @@ const dict = {
   'slskd no longer has access to the shared volume that holds the shared folder, so nothing is shared. Give it access again in StartOS, or choose another location in Shared Folder.': 110,
   '${volume} is not available, so nothing is shared. Sharing resumes once the volume is available again.': 111,
   'Lidarr cannot see ${folder}, so it cannot import downloads. In StartOS, give Lidarr read/write access to the shared volume ${volume}.': 112,
-  'A folder just for downloads, such as Downloads/soulseek. Do not use your music library folder. Created automatically.': 113,
+  'A folder just for downloads, such as slskd/downloads. Do not use your music library folder. Created automatically.': 113,
   'Connect Another App': 114,
   'Shows the address, API key and download folder that another app on this server, such as Downtify, needs to search and download through slskd. The API key stays the same each time.': 115,
   'Enter this URL and API key in the other app. If it also reads the downloaded files, give it access to the storage that holds them and enter the path below. For example, in Downtify open Settings, then Audio sources, turn on Use slskd, and fill in Server URL, API key and slskd download folder. The key can also read and send Soulseek messages, so treat it like a password. Run this action again to see them later.': 116,
   'Download folder path': 117,
   'Where slskd puts finished downloads. An app that sees this storage at another path needs that path instead. Unfinished downloads stay in a hidden folder beside this one.': 118,
-  'slskd has no download folder it can use yet. Save Download Folder, then run this action again. The path shown is only an example, for a shared volume named Media.': 119,
+  'slskd has no download folder it can use yet. Save Download Folder, then run this action again. The path shown is only an example.': 119,
+  '<volume name>': 120,
 } as const
 
 /**

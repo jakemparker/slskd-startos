@@ -4,7 +4,8 @@ import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 import {
   configuredDownloadDir,
-  defaultMediaDownloadDir,
+  defaultVolumeFolder,
+  sharedVolumePath,
   uiHostId,
   uiPort,
 } from '../utils'
@@ -86,11 +87,13 @@ export const connectDowntify = sdk.Action.withoutInput(
                   'Where slskd puts finished downloads. An app that sees this storage at another path needs that path instead. Unfinished downloads stay in a hidden folder beside this one.',
                 )
               : i18n(
-                  'slskd has no download folder it can use yet. Save Download Folder, then run this action again. The path shown is only an example, for a shared volume named Media.',
+                  'slskd has no download folder it can use yet. Save Download Folder, then run this action again. The path shown is only an example.',
                 ),
-            value: configured ?? defaultMediaDownloadDir,
+            value:
+              configured ??
+              `${sharedVolumePath(i18n('<volume name>'))}/${defaultVolumeFolder}`,
             masked: false,
-            copyable: true,
+            copyable: configured !== null,
             qr: false,
             launchable: false,
           },

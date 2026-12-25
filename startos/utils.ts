@@ -33,9 +33,9 @@ export const fileManagerTitles: Record<FileManager, string> = {
   nextexplorer: 'NextExplorer',
 }
 
-// Preselected in Download Folder and Shared Folder when slskd has access to a volume with this name.
-export const mediaVolumeName = 'Media'
-export const defaultVolumeFolder = 'Downloads/soulseek'
+// Two levels deep, so slskd mounts only its own folder and never the whole volume, which a
+// shared folder on the same volume would otherwise be mounted inside.
+export const defaultVolumeFolder = 'slskd/downloads'
 export const defaultShareFolder = 'Music'
 export const defaultUploadSlots = 1
 export const defaultUploadSpeedKiB = 50
@@ -97,13 +97,7 @@ export function preferredGrantId<T extends { id: string; name: string }>(
   grants: readonly T[],
   currentId: string | null | undefined,
 ): string | null {
-  return (
-    (
-      grants.find((v) => v.id === currentId) ??
-      grants.find((v) => v.name === mediaVolumeName) ??
-      grants[0]
-    )?.id ?? null
-  )
+  return (grants.find((v) => v.id === currentId) ?? grants[0])?.id ?? null
 }
 
 /**
@@ -129,8 +123,6 @@ export function downloadLayout(root: string, folder: string) {
     incompleteFolder: parent ? `${parent}/${incompleteName}` : incompleteName,
   }
 }
-
-export const defaultMediaDownloadDir = `${sharedVolumePath(mediaVolumeName)}/${defaultVolumeFolder}`
 
 export function configuredDownloadDir(
   store: StoreType,

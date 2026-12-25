@@ -20,7 +20,7 @@ const shape = z.looseObject({
   nextexplorerFolder: z.string().catch('Files/slskd'),
   // Volumes are kept by id, because the user can rename them.
   downloadVolumeId: nullableString,
-  volumeFolder: z.string().catch('Downloads/soulseek'),
+  volumeFolder: z.string().catch('slskd/downloads'),
   // Null shares nothing. A null folder shares the whole volume.
   shareSource: storageSource.nullable().catch(null),
   shareVolumeId: nullableString,

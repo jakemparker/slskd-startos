@@ -7,7 +7,6 @@ import {
   defaultVolumeFolder,
   fileManagers,
   folderPattern,
-  mediaVolumeName,
   Place,
   preferredGrantId,
   sharedVolumePath,
@@ -52,7 +51,7 @@ const inputSpec = InputSpec.of({
           folder: Value.text({
             name: i18n('Folder'),
             description: i18n(
-              'A folder just for downloads, such as Downloads/soulseek. Do not use your music library folder. Created automatically.',
+              'A folder just for downloads, such as slskd/downloads. Do not use your music library folder. Created automatically.',
             ),
             default: defaultVolumeFolder,
             required: true,
@@ -115,9 +114,9 @@ export const downloadLocation = sdk.Action.withInput(
   async ({ effects }) => {
     const store = await storeJson.read().const(effects)
     const grants = await sdk.getSharedVolumes(effects).once()
-    const media = grants.some((v) => v.name === mediaVolumeName && !v.readonly)
+    const writable = grants.some((v) => !v.readonly)
     const selection =
-      store?.downloadTarget ?? (media ? 'volume' : 'filebrowser')
+      store?.downloadTarget ?? (writable ? 'volume' : 'filebrowser')
     const { [selection]: value, ...other } = {
       volume: { folder: store?.volumeFolder ?? defaultVolumeFolder },
       filebrowser: {

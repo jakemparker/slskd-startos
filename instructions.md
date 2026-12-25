@@ -2,6 +2,7 @@
 
 ## Documentation
 
+- [slskd](https://github.com/slskd/slskd) — the original project, by jpdillingham and contributors.
 - [slskd configuration reference](https://github.com/slskd/slskd/blob/master/docs/config.md) — what each slskd setting does.
 - [Soularr README](https://github.com/mrusse/soularr/blob/main/README.md) — how Soularr picks and imports albums for Lidarr.
 
@@ -37,7 +38,7 @@ If Lidarr or another app will use the downloads, choose storage that it can use 
 4. Start slskd and check the **Soulseek Network** status on its StartOS dashboard. It turns green once you're logged in.
 5. Open the **Web UI** and sign in.
 
-The first time you run **Download Folder**, a shared volume named `Media` is selected for you if slskd has **Read/write** access to one, with the folder `Downloads/soulseek`. Otherwise FileBrowser Quantum is selected, so to use a volume with another name, change **Location** to **Shared Volume**. These are only suggestions. You can choose any volume, file manager or folder.
+The first time you run **Download Folder**, a shared volume is selected for you if slskd has **Read/write** access to one, with the folder `slskd/downloads`. Otherwise FileBrowser Quantum is selected, with the folder `slskd`. These are only suggestions. You can choose any volume, file manager or folder.
 
 **If Soulseek Network says the login was refused**, the username probably belongs to someone else, or the password is wrong. Run **Soulseek Account** again with a different name, or correct the password.
 
