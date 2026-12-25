@@ -6,8 +6,10 @@ itself belongs with its upstream project; follow upstream's own security policy.
 
 ## Reporting a vulnerability
 
-Report it privately, never in a public issue, pull request or discussion, through GitHub's
-private vulnerability reporting: on this repository's **Security** tab, choose **Report a vulnerability**.
+Report privately, never in a public issue, pull request or discussion:
+
+- Email: jakemparker@proton.me
+- GitHub: https://github.com/jakemparker/slskd-startos/security/advisories/new
 
 Include:
 
