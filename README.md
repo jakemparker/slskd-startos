@@ -17,6 +17,7 @@ The packaging is based on [sovsender/slskd-startos](https://github.com/sovsender
 
 - It adds an action that shows an address and a read-write API key for other apps on the server.
 - It preselects a shared volume in the Download Folder action when slskd already has read/write access to one.
+- It suggests the folder `Music` when a shared volume is chosen in the Shared Folder action, instead of leaving the field blank, which shares the whole volume.
 - It keeps unfinished downloads in a hidden folder beside the download folder.
 - It starts uploads at 1 slot and 50 KiB/s.
 - It checks for new slskd and Soularr releases on its own schedule, so the versions it contains can differ.
