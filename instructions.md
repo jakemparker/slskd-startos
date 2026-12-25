@@ -72,7 +72,7 @@ Renaming a shared volume is fine: slskd restarts and follows the new name. After
 
 ### Lidarr
 
-Run **Lidarr** and choose a method. Use one method, never both: Soularr clears slskd's list of finished downloads, which the plugin relies on.
+Run **Lidarr** and choose a method. Use one method, never both: each one fetches Lidarr's missing albums by itself, so the same album could be downloaded twice.
 
 **Lidarr plugin** — Lidarr searches Soulseek and downloads through slskd itself, using the third-party [Tubifarry](https://github.com/TypNull/Tubifarry) plugin.
 
@@ -95,7 +95,7 @@ If an album finishes in slskd but never reaches your music library, check these 
 1. Here, run **Lidarr** and choose **Soularr**. The defaults suit most libraries; you can change the preferred file types and how often Soularr checks Lidarr. Changing these settings later does not interrupt downloads.
 2. In Lidarr, add an artist or album and make sure it's monitored. Soularr picks up missing albums on its next check.
 
-If Soularr downloads the wrong albums, raise **Filename Match** or turn on **Include Artist in Searches**. If it finds too little, lower the match or turn artist searches off. An album still downloading when slskd restarts is not imported by Soularr; Lidarr lists it as missing and it is fetched again.
+If Soularr downloads the wrong albums, raise **Filename Match** or turn on **Include Artist in Searches**. If it finds too little, lower the match or turn artist searches off. Finished downloads stay listed on slskd's **Downloads** page until you clear them there. An album still downloading when slskd restarts is not imported by Soularr; Lidarr lists it as missing and it is fetched again.
 
 With Soularr, the **Lidarr Automation** status on the Dashboard tells you if Lidarr can't be reached, or if Lidarr can't see the download folder because it has no access to that shared volume or file manager.
 

@@ -6,15 +6,15 @@ export const current = VersionInfo.of({
   version: '0.26.2:101',
   releaseNotes: {
     en_US:
-      'Updates Soularr v1.2.4. Placeholder notes from the daily upstream check; replace them after reading UPDATING.md and the upstream release notes.',
+      'Updates Soularr, the optional Lidarr helper, to v1.2.4. A request that slskd never answers no longer makes Soularr hang. Soularr also no longer clears slskd’s list of finished downloads, so clear it on slskd’s Downloads page when you want to. slskd itself is unchanged.',
     es_ES:
-      'Actualiza Soularr v1.2.4. Notas provisionales de la comprobación diaria; sustitúyalas después de leer UPDATING.md y las notas de la versión original.',
+      'Actualiza Soularr, el complemento opcional para Lidarr, a v1.2.4. Una solicitud que slskd no responde ya no deja bloqueado a Soularr. Además, Soularr ya no borra la lista de descargas terminadas de slskd, así que bórrala en la página Downloads de slskd cuando quieras. slskd no cambia.',
     de_DE:
-      'Aktualisiert Soularr v1.2.4. Platzhaltertext der täglichen Upstream-Prüfung; nach dem Lesen von UPDATING.md und den Upstream-Hinweisen ersetzen.',
+      'Aktualisiert Soularr, den optionalen Helfer für Lidarr, auf v1.2.4. Eine Anfrage, die slskd nie beantwortet, lässt Soularr nicht mehr hängen. Außerdem leert Soularr die Liste abgeschlossener Downloads in slskd nicht mehr. Leere sie bei Bedarf auf der Seite Downloads in slskd. slskd selbst ist unverändert.',
     pl_PL:
-      'Aktualizuje Soularr v1.2.4. Tymczasowe uwagi z codziennego sprawdzenia; zastąp je po przeczytaniu UPDATING.md i uwag wydania źródłowego.',
+      'Aktualizuje Soularr, opcjonalne narzędzie dla Lidarr, do v1.2.4. Żądanie, na które slskd nie odpowie, nie zawiesza już Soularr. Soularr nie czyści też już listy ukończonych pobrań w slskd, więc w razie potrzeby wyczyść ją na stronie Downloads w slskd. Sam slskd pozostaje bez zmian.',
     fr_FR:
-      "Met à jour Soularr v1.2.4. Notes provisoires de la vérification quotidienne ; remplacez-les après avoir lu UPDATING.md et les notes de version d'origine.",
+      'Met à jour Soularr, l’assistant facultatif pour Lidarr, vers la v1.2.4. Une requête à laquelle slskd ne répond jamais ne bloque plus Soularr. Soularr ne vide plus non plus la liste des téléchargements terminés de slskd ; videz-la au besoin sur la page Downloads de slskd. slskd lui-même ne change pas.',
   },
   migrations: {
     up: async () => {},
