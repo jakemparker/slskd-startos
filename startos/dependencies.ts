@@ -24,7 +24,10 @@ export const dependencies = sdk.Dependencies.of()
       description: filebrowserDescription,
       metadata: {
         title: 'FileBrowser Quantum',
-        icon: 'https://raw.githubusercontent.com/Start9Labs/filebrowser-quantum-startos/e936a6c85a97b930b43cad5e9c0dd4898a2df567/icon.svg',
+        // Local files: start-cli pack fetches remote icons over HTTP and, when a
+        // response is not a recognized image, stores it as icon.ico and then
+        // fails with "cannot filter out unhashed file icon.ico".
+        icon: 'icons/filebrowser.svg',
       },
       versionRange: '>=2.63.18:3 || >=#quantum:1.5.2:0',
       kind: 'exists',
@@ -36,7 +39,7 @@ export const dependencies = sdk.Dependencies.of()
       description: nextexplorerDescription,
       metadata: {
         title: 'NextExplorer',
-        icon: 'https://raw.githubusercontent.com/Start9Labs/nextexplorer-startos/04f7ecbfc31ad2205e0222dd7568fb881aa06c79/icon.svg',
+        icon: 'icons/nextexplorer.svg',
       },
       versionRange: '>=2.2.7:0',
       kind: 'exists',
@@ -48,7 +51,7 @@ export const dependencies = sdk.Dependencies.of()
       description: lidarrDescription,
       metadata: {
         title: 'Lidarr',
-        icon: 'https://raw.githubusercontent.com/Start9Labs/lidarr-startos/7ca0fc8cc31d327381c548995fb6cb0b19391e53/icon.png',
+        icon: 'icons/lidarr.png',
       },
       versionRange: '>=3.1.6.5079:1',
       kind: 'running',
