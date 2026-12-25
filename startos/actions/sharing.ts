@@ -95,7 +95,7 @@ export const sharing = sdk.Action.withInput(
   async () => ({
     name: i18n('Shared Folder'),
     description: i18n(
-      'Let other Soulseek users download from one folder, usually your music library. Many users only send files to people who share. Saving restarts slskd.',
+      'Let other Soulseek users download from one folder you choose. Nothing is shared until you choose one. Many users only send files to people who share. Saving restarts slskd.',
     ),
     warning: null,
     allowedStatuses: 'any',

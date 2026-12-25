@@ -7,7 +7,6 @@ import {
   defaultVolumeFolder,
   fileManagers,
   folderPattern,
-  mediaVolumeName,
   Place,
   preferredGrantId,
   sharedVolumePath,
@@ -20,7 +19,7 @@ const inputSpec = InputSpec.of({
   location: Value.union({
     name: i18n('Location'),
     description: i18n(
-      'The shared volume or file manager that holds the download folder. If you use Lidarr, choose one that Lidarr has access to as well. Otherwise Lidarr cannot see the downloads.',
+      'The shared volume or file manager that holds the download folder. If Lidarr or another app uses the downloads, choose one it has access to as well.',
     ),
     default: 'filebrowser',
     variants: Variants.of({
@@ -52,7 +51,7 @@ const inputSpec = InputSpec.of({
           folder: Value.text({
             name: i18n('Folder'),
             description: i18n(
-              'A folder just for downloads, such as Downloads/soulseek. Do not use your music library folder. Created automatically.',
+              'A folder just for downloads, such as slskd/downloads. Do not use your music library folder. Created automatically.',
             ),
             default: defaultVolumeFolder,
             required: true,
@@ -101,7 +100,7 @@ export const downloadLocation = sdk.Action.withInput(
   async () => ({
     name: i18n('Download Folder'),
     description: i18n(
-      'The inbox where slskd saves finished downloads. Lidarr collects albums from here and moves them into your music library. Saving restarts slskd.',
+      'Choose where slskd saves finished downloads. Use a folder just for downloads, not your music library. If you use Lidarr, it moves finished albums from here into your library. Saving restarts slskd.',
     ),
     warning: null,
     allowedStatuses: 'any',
@@ -115,9 +114,9 @@ export const downloadLocation = sdk.Action.withInput(
   async ({ effects }) => {
     const store = await storeJson.read().const(effects)
     const grants = await sdk.getSharedVolumes(effects).once()
-    const media = grants.some((v) => v.name === mediaVolumeName && !v.readonly)
+    const writable = grants.some((v) => !v.readonly)
     const selection =
-      store?.downloadTarget ?? (media ? 'volume' : 'filebrowser')
+      store?.downloadTarget ?? (writable ? 'volume' : 'filebrowser')
     const { [selection]: value, ...other } = {
       volume: { folder: store?.volumeFolder ?? defaultVolumeFolder },
       filebrowser: {
